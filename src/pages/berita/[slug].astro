@@ -1,0 +1,31 @@
+---
+import Dasar from '../../layouts/Dasar.astro';
+import Foto from '../../components/Foto.astro';
+import KartuBerita from '../../components/KartuBerita.astro';
+import { berita, foto, paragraf, ringkas, tanggalPanjang, type Berita } from '../../lib/konten';
+export const getStaticPaths = () => berita.map((b) => ({ params: { slug: b.slug }, props: { b } }));
+const { b } = Astro.props as { b: Berita };
+const lain = berita.filter((x) => x.slug !== b.slug).slice(0, 3);
+---
+<Dasar judul={b.judul} deskripsi={ringkas(b.isi, 150)} gambar={foto(b.foto[0])?.src} jenis="article" tanpaIndeks={b.contoh}>
+  <article class="isi">
+    <a class="balik" href="/berita/">← Semua berita</a>
+    <h1>{b.judul}</h1>
+    <time datetime={b.tanggal}>{tanggalPanjang(b.tanggal)}</time>
+    {b.foto[0] && <Foto nama={b.foto[0]} alt={`Foto: ${b.judul}`} sizes="(min-width: 50rem) 48rem, 100vw" utama class="sampul" />}
+    <div class="tulisan">{paragraf(b.isi).map((p) => <p>{p}</p>)}</div>
+    {b.foto.length > 1 && <div class="lagi">{b.foto.slice(1).map((f, i) => <Foto nama={f} alt={`Foto kegiatan ${i + 2}`} />)}</div>}
+  </article>
+  {lain.length > 0 && <section class="bagian krem-tua"><div class="isi"><div class="judul-bagian"><h2>Berita lain</h2></div><div class="kisi">{lain.map((x) => <KartuBerita b={x} />)}</div></div></section>}
+</Dasar>
+<style>
+  article { max-width: calc(48rem + 2 * var(--tepi)); padding-block: 1.75rem clamp(3rem, 7vw, 5rem); }
+  .balik { display: inline-block; padding: .4rem 0; margin-bottom: 1rem; font-weight: 600; text-decoration: none; }
+  h1 { font-size: clamp(2rem, 1.4rem + 2.6vw, 3.2rem); overflow-wrap: anywhere; }
+  time { display: block; margin: .9rem 0 1.5rem; color: var(--kopi); font-weight: 600; }
+  article :global(.sampul) { aspect-ratio: 16 / 9; border-radius: var(--sudut); }
+  .tulisan { display: grid; gap: 1.15rem; margin-top: 1.75rem; font-size: 1.125rem; line-height: 1.75; overflow-wrap: anywhere; }
+  .tulisan p { white-space: pre-line; }
+  .lagi { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1rem; margin-top: 2rem; }
+  .lagi :global(.foto) { aspect-ratio: 4 / 3; border-radius: var(--sudut); }
+</style>

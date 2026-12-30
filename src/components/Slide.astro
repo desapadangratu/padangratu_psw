@@ -1,0 +1,64 @@
+---
+import Foto from './Foto.astro';
+import { berita, ringkas, tanggalPanjang } from '../lib/konten';
+const tetap = [
+  { judul: 'Desa Padang Ratu', teks: 'Desa agraris di perbukitan Gedong Tataan, Kabupaten Pesawaran, Lampung.', foto: 'sawah.jpg', ke: '/profil/', ajak: 'Kenali desa' },
+  { judul: 'Kakao dari kebun warga', teks: 'Salah satu hasil utama desa, bersama padi, karet, dan palawija.', foto: 'kakao.jpg', ke: '/#potensi', ajak: 'Lihat potensi' },
+  { judul: 'Produk warga Padang Ratu', teks: 'Temukan usaha warga dan hubungi penjualnya langsung.', foto: 'kopi.jpg', ke: '/umkm/', ajak: 'Buka katalog' },
+];
+const kabar = berita.filter((b) => b.slide && b.foto.length).slice(0, 3)
+  .map((b) => ({ judul: b.judul, teks: `${tanggalPanjang(b.tanggal)}. ${ringkas(b.isi, 90)}`, foto: b.foto[0], ke: `/berita/${b.slug}/`, ajak: 'Baca berita' }));
+const semua = [tetap[0], ...kabar, ...tetap.slice(1)];
+---
+<section class="slide" data-slide aria-roledescription="carousel" aria-label="Sorotan desa">
+  <div class="rel" data-rel tabindex="0" aria-label="Geser untuk melihat sorotan lain">
+    {[...semua, semua[0]].map((s, i) => {
+      const klon = i === semua.length;
+      const J = i === 0 ? 'h1' : klon ? 'p' : 'h2';
+      return (
+        <div class="lembar" aria-hidden={klon ? 'true' : undefined} inert={klon} role="group" aria-label={klon ? undefined : `${i + 1} dari ${semua.length}`}>
+          <Foto nama={s.foto} alt="" sizes="100vw" utama={i === 0} />
+          <div class="isi teks">
+            <J class="besar">{s.judul}</J>
+            <p>{s.teks}</p>
+            <a class="tombol kuning" href={s.ke}>{s.ajak}</a>
+          </div>
+        </div>
+      );
+    })}
+  </div>
+  <div class="isi kendali">
+    <div class="titik">{semua.map((s, i) => <button type="button" data-ke={i} aria-label={`Sorotan ${i + 1}: ${s.judul}`} aria-current={i === 0 ? 'true' : undefined}><i></i></button>)}</div>
+    <div class="panah">
+      <button type="button" data-jeda aria-label="Jeda pergantian otomatis" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="a" d="M8 5v14M16 5v14"/><path class="b" d="M8 5l11 7-11 7z"/></svg></button>
+      <button class="arah" type="button" data-geser="-1" aria-label="Sebelumnya"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button class="arah" type="button" data-geser="1" aria-label="Berikutnya"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+  </div>
+</section>
+<style>
+  .slide { position: relative; background: var(--daun-tua); color: #fff; }
+  .rel { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .rel::-webkit-scrollbar { display: none; }
+  .rel:focus-visible { outline-offset: -5px; }
+  .lembar { position: relative; isolation: isolate; flex: 0 0 100%; min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; display: grid; align-items: end; height: clamp(29rem, 78svh, 44rem); }
+  .lembar :global(.foto) { position: absolute; inset: 0; z-index: -1; background: var(--daun-tua); }
+  .lembar :global(.foto)::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgb(10 28 19 / .9) 5%, rgb(10 28 19 / .5) 45%, rgb(10 28 19 / .05) 80%); }
+  .teks { padding-bottom: 6.5rem; }
+  .besar { font-size: clamp(2.4rem, 1.5rem + 4.4vw, 4.75rem); line-height: 1.04; font-weight: 800; letter-spacing: -.035em; max-width: 16ch; text-wrap: balance; }
+  h2.besar { font-size: clamp(2.1rem, 1.4rem + 3.4vw, 3.9rem); max-width: 20ch; }
+  .teks p:not(.besar) { margin: .9rem 0 1.4rem; font-size: 1.125rem; max-width: 46ch; }
+  .kendali { position: absolute; inset: auto 0 1.5rem; display: flex; justify-content: space-between; align-items: center; pointer-events: none; }
+  .kendali button { pointer-events: auto; border: 0; background: none; color: #fff; cursor: pointer; }
+  .titik { display: flex; margin-left: -.4rem; }
+  .titik button { padding: 1.1rem .4rem; }
+  .titik i { display: block; width: 1.1rem; height: 4px; border-radius: 4px; background: rgb(255 255 255 / .5); transition: width .3s var(--halus), background-color .3s; }
+  .titik [aria-current] i { width: 2.6rem; background: var(--kuning); }
+  .panah { display: flex; gap: .5rem; }
+  .panah button { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; background: rgb(10 28 19 / .55); transition: background-color .18s, transform .14s; }
+  .panah button:active { transform: scale(.92); }
+  .panah svg { width: 1.25rem; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  .b, [aria-pressed='true'] .a { display: none; } [aria-pressed='true'] .b { display: inline; }
+  .arah { display: none !important; }
+  @media (hover: hover) and (min-width: 56rem) { .panah .arah { display: grid !important; } .panah button:hover { background: var(--daun); } }
+</style>

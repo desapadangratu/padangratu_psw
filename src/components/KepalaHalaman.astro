@@ -1,0 +1,18 @@
+---
+import Foto from './Foto.astro';
+interface Props { judul: string; teks?: string; foto: string; posisi?: string }
+const { judul, teks, foto, posisi = 'center' } = Astro.props;
+---
+<section class="kh" style={`--posisi:${posisi}`}>
+  <Foto nama={foto} alt="" sizes="100vw" utama />
+  <div class="isi"><h1>{judul}</h1>{teks && <p>{teks}</p>}</div>
+</section>
+<style>
+  .kh { position: relative; isolation: isolate; display: grid; align-items: end; min-height: clamp(15rem, 38vh, 23rem); color: #fff; background: var(--daun-tua); overflow: hidden; }
+  .kh :global(.foto) { position: absolute; inset: 0; z-index: -1; }
+  .kh :global(.foto img) { object-position: var(--posisi); }
+  .kh :global(.foto)::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgb(12 32 22 / .88), rgb(12 32 22 / .35) 70%, rgb(12 32 22 / .2)); }
+  .isi { padding-block: 3rem 2rem; }
+  h1 { font-size: clamp(2.1rem, 1.5rem + 2.8vw, 3.4rem); }
+  p { margin-top: .6rem; font-size: 1.1rem; max-width: 52ch; }
+</style>

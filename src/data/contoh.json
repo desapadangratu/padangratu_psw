@@ -1,0 +1,12 @@
+{
+  "berita": [
+    { "slug": "contoh-kerja-bakti", "judul": "Contoh berita: kerja bakti di dusun", "tanggal": "2026-12-20", "isi": "Ini teks contoh untuk melihat bentuk halaman berita. Ganti dengan cerita kegiatan yang sebenarnya.\n\nParagraf dipisahkan dengan satu baris kosong. Foto pertama dipakai sebagai sampul, foto lain tampil di bawah tulisan.", "foto": ["sawah.jpg"], "slide": true, "contoh": true },
+    { "slug": "contoh-dokumentasi-terlambat", "judul": "Contoh berita: dokumentasi yang terlambat dikirim", "tanggal": "2026-12-05", "isi": "Kegiatan tanggal 5 Desember, fotonya baru diterima dua minggu kemudian. Berita tetap bertanggal 5 Desember dan urutannya mengikuti tanggal itu.", "foto": ["kopi-jemur.jpg", "kopi.jpg"], "slide": false, "contoh": true },
+    { "slug": "contoh-pertemuan-kelompok-tani", "judul": "Contoh berita: pertemuan kelompok tani", "tanggal": "2026-11-18", "isi": "Teks contoh untuk melihat tampilan tiga kartu berita dalam satu baris.", "foto": ["padi.jpg"], "slide": false, "contoh": true }
+  ],
+  "umkm": [
+    { "slug": "contoh-kopi-bubuk", "nama": "Contoh: kopi bubuk", "pemilik": "Nama pemilik", "kategori": "Makanan & minuman", "deskripsi": "Teks contoh. Isi dengan cerita singkat produk, ukuran kemasan, dan cara memesan.", "harga": "Rp … / bungkus", "wa": "", "foto": ["sangrai.jpg"], "contoh": true },
+    { "slug": "contoh-biji-kakao", "nama": "Contoh: biji kakao kering", "pemilik": "Nama pemilik", "kategori": "Hasil kebun", "deskripsi": "Teks contoh. Isi dengan cerita singkat produk, ukuran kemasan, dan cara memesan.", "harga": "Rp … / kg", "wa": "", "foto": ["biji-kakao.jpg"], "contoh": true },
+    { "slug": "contoh-beras", "nama": "Contoh: beras", "pemilik": "Nama pemilik", "kategori": "Hasil kebun", "deskripsi": "Teks contoh. Isi dengan cerita singkat produk, ukuran kemasan, dan cara memesan.", "harga": "Rp … / kg", "wa": "", "foto": ["padi.jpg"], "contoh": true }
+  ]
+}

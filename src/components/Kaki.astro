@@ -1,0 +1,37 @@
+---
+import { desa, tautanPeta } from '../lib/konten';
+const k = desa.kontak;
+---
+<footer>
+  <div class="tapis" aria-hidden="true"></div>
+  <div class="isi susun">
+    <div>
+      <p class="nama">Pemerintah Desa Padang Ratu</p>
+      <p>{k.alamat || 'Kecamatan Gedong Tataan, Kabupaten Pesawaran, Lampung'}</p>
+      {k.jam && <p>{k.jam}</p>}
+    </div>
+    <nav aria-label="Menu bawah">
+      <a href="/profil/">Profil desa</a><a href="/#potensi">Potensi</a><a href="/umkm/">Produk UMKM</a><a href="/berita/">Berita</a>
+    </nav>
+    <nav aria-label="Kontak">
+      <a href="/kontak/">Hubungi desa</a><a href={tautanPeta} target="_blank" rel="noopener">Buka di Google Maps</a>
+      {k.telepon && <a href={`tel:${k.telepon.replace(/[^\d+]/g, '')}`}>{k.telepon}</a>}
+      {k.email && <a href={`mailto:${k.email}`}>{k.email}</a>}
+    </nav>
+  </div>
+  <div class="isi bawah">
+    <p>© {new Date().getFullYear()} Desa Padang Ratu. Dibuat bersama mahasiswa KKN 2027.</p>
+    <p>Foto suasana dari Unsplash, bukan foto desa.</p>
+  </div>
+</footer>
+<style>
+  footer { grid-row: 4; background: var(--daun-tua); color: #dce8df; }
+  .tapis { height: 14px; background: var(--tapis); }
+  .susun { display: grid; gap: 2rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); padding-block: 2.75rem 2rem; }
+  .susun > div { grid-column: span 1; }
+  .nama { color: #fff; font-weight: 700; font-size: 1.15rem; margin-bottom: .4rem; }
+  nav { display: grid; align-content: start; justify-items: start; }
+  nav a { color: #fff; text-decoration: none; padding: .35rem 0; background: linear-gradient(var(--kuning), var(--kuning)) 0 calc(100% - .3rem) / 0 2px no-repeat; transition: background-size .25s var(--halus); overflow-wrap: anywhere; }
+  @media (hover: hover) { nav a:hover { background-size: 100% 2px; } }
+  .bawah { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .2rem 2rem; padding-block: 1.1rem 1.4rem; font-size: .9rem; border-top: 1px solid rgb(255 255 255 / .14); }
+</style>

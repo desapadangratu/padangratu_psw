@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.astro/
+.env
+.wrangler/
+src/assets/unggahan/*
+!src/assets/unggahan/.gitkeep

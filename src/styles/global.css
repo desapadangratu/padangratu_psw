@@ -1,0 +1,86 @@
+@import '@fontsource-variable/plus-jakarta-sans/index.css';
+
+:root {
+  --daun: #1f5c3f; --daun-tua: #123a28; --daun-muda: #dfeadf; --kopi: #5a3825; --krem: #faf6ee; --krem-tua: #efe6d5;
+  --kuning: #f2b84b; --tinta: #212a24; --redup: #56605a; --garis: #ddd3c0; --putih: #fffdf9;
+  --lebar: 72rem; --tepi: clamp(1.1rem, 4vw, 2.5rem); --kepala: 4.25rem; --sudut: 14px;
+  --halus: cubic-bezier(.2, .7, .2, 1);
+  --tapis: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='14'%3E%3Crect width='32' height='14' fill='%23123a28'/%3E%3Cpath d='M0 13 8 1l8 12 8-12 8 12z' fill='%23f2b84b'/%3E%3Cpath d='m8 6 4.5 7h-9zm16 0 4.5 7h-9z' fill='%235a3825'/%3E%3Cpath d='m16 0 2.6 4h-5.2zM0 0h2.6L0 4zm32 0h-2.6L32 4z' fill='%23faf6ee'/%3E%3C/svg%3E");
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: calc(var(--kepala) + 1rem); -webkit-text-size-adjust: 100%; }
+body { margin: 0; min-height: 100dvh; display: grid; grid-template-rows: auto auto 1fr auto; grid-template-columns: minmax(0, 1fr); background: var(--krem); color: var(--tinta); font: 400 1.0625rem/1.65 'Plus Jakarta Sans Variable', system-ui, sans-serif; }
+main { grid-row: 3; min-width: 0; }
+h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; }
+h1, h2, h3 { line-height: 1.15; letter-spacing: -.022em; font-weight: 750; text-wrap: balance; }
+h2 { font-size: clamp(1.75rem, 1.3rem + 1.9vw, 2.6rem); }
+h3 { font-size: 1.2rem; letter-spacing: -.01em; }
+p { text-wrap: pretty; max-width: 65ch; }
+ul, ol { padding: 0; list-style: none; }
+img, svg { display: block; max-width: 100%; }
+a { color: var(--daun); text-underline-offset: .2em; }
+:focus-visible { outline: 3px solid var(--kuning); outline-offset: 3px; border-radius: 4px; }
+.isi { width: 100%; max-width: calc(var(--lebar) + 2 * var(--tepi)); margin-inline: auto; padding-inline: var(--tepi); }
+.bagian { padding-block: clamp(3.5rem, 8vw, 6.5rem); }
+.bagian.krem-tua { background: var(--krem-tua); }
+.judul-bagian { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1rem 2rem; margin-bottom: clamp(1.5rem, 3vw, 2.5rem); }
+.judul-bagian p { margin-top: .6rem; color: var(--redup); }
+.lompat { position: absolute; left: 1rem; top: -5rem; z-index: 50; background: var(--kuning); color: var(--tinta); padding: .6rem 1rem; border-radius: 8px; }
+.lompat:focus { top: 1rem; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Tombol */
+.tombol { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 2.9rem; padding: .6rem 1.25rem; border: 1.5px solid transparent; border-radius: 10px; background: var(--daun); color: #fff; font: inherit; font-size: 1rem; font-weight: 650; text-decoration: none; cursor: pointer; transition: background-color .18s, border-color .18s, transform .14s var(--halus); }
+.tombol:active { transform: scale(.965); }
+.tombol.kuning { background: var(--kuning); color: var(--tinta); }
+.tombol.garis { background: transparent; border-color: currentColor; color: var(--daun); }
+.tombol svg { width: 1.1em; height: 1.1em; transition: transform .2s var(--halus); }
+.maju { font-weight: 650; text-decoration: none; display: inline-flex; gap: .4rem; align-items: center; padding-block: .4rem; }
+.maju::after { content: '→'; transition: transform .2s var(--halus); }
+@media (hover: hover) {
+  .tombol:hover { background: var(--daun-tua); }
+  .tombol.kuning:hover { background: #ffcb69; }
+  .tombol.garis:hover { background: var(--daun); border-color: var(--daun); color: #fff; }
+  .maju:hover::after { transform: translateX(5px); }
+}
+
+/* Foto: kilau hanya terlihat selama gambar belum tiba */
+.foto { position: relative; overflow: hidden; background: var(--krem-tua); }
+.foto::before { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / .6) 50%, transparent 70%); transform: translateX(-100%); animation: kilau 1.4s infinite; }
+.foto.siap::before { display: none; }
+.foto img { position: relative; width: 100%; height: 100%; object-fit: cover; }
+@keyframes kilau { to { transform: translateX(100%); } }
+
+/* Kartu */
+.kisi { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18.5rem), 1fr)); gap: 1.5rem; }
+.kartu { position: relative; display: flex; flex-direction: column; background: var(--putih); border: 1px solid var(--garis); border-radius: var(--sudut); overflow: hidden; transition: transform .25s var(--halus), box-shadow .25s var(--halus); }
+.kartu .foto { aspect-ratio: 4 / 3; }
+.kartu .foto img { transition: transform .5s var(--halus); }
+.kartu .badan { flex: 1; display: flex; flex-direction: column; gap: .5rem; padding: 1.15rem 1.25rem 1.3rem; }
+.kartu h3 a { color: inherit; text-decoration: none; }
+.kartu h3 a::after { content: ''; position: absolute; inset: 0; }
+.kartu p { color: var(--redup); font-size: .97rem; line-height: 1.55; }
+.kartu .meta { font-size: .9rem; color: var(--kopi); font-weight: 600; }
+.kartu:has(a:focus-visible) { outline: 3px solid var(--kuning); outline-offset: 3px; }
+.kartu a:focus-visible { outline: none; }
+.kartu:active { transform: scale(.985); }
+@media (hover: hover) {
+  .kartu:hover { transform: translateY(-5px); box-shadow: 0 14px 30px -14px rgb(58 40 20 / .35); }
+  .kartu:hover .foto img { transform: scale(1.04); }
+}
+.kosong { border: 1.5px dashed var(--garis); border-radius: var(--sudut); padding: clamp(1.5rem, 4vw, 2.5rem); background: var(--putih); }
+.kosong h3 { margin-bottom: .4rem; }
+.kosong .tombol { margin-top: 1.1rem; }
+
+/* Muncul halus sekali; kelas dipasang oleh skrip hanya untuk yang belum terlihat */
+.tunggu { opacity: 0; transform: translateY(22px); }
+.muncul { transition: opacity .6s var(--halus), transform .6s var(--halus); transition-delay: var(--jeda, 0ms); }
+
+/* Pindah halaman */
+@view-transition { navigation: auto; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .24s; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; transition-delay: 0s !important; }
+  @view-transition { navigation: none; }
+}

@@ -1,0 +1,24 @@
+---
+import Dasar from '../layouts/Dasar.astro';
+import KepalaHalaman from './KepalaHalaman.astro';
+import KartuBerita from './KartuBerita.astro';
+import { berita, BERITA_PER_HALAMAN as per, jumlahHalaman } from '../lib/konten';
+const { n } = Astro.props as { n: number };
+const isi = berita.slice((n - 1) * per, n * per);
+const alamat = (i: number) => (i === 1 ? '/berita/' : `/berita/halaman/${i}/`);
+---
+<Dasar judul={n > 1 ? `Berita desa, halaman ${n}` : 'Berita desa'} deskripsi="Kabar dan dokumentasi kegiatan Desa Padang Ratu, diurutkan menurut tanggal kegiatan.">
+  <KepalaHalaman judul="Berita desa" teks="Kabar dan dokumentasi kegiatan, diurutkan menurut tanggal kegiatannya." foto="sawah.jpg" posisi="center 45%" />
+  <section class="bagian isi">
+    {isi.length ? <div class="kisi">{isi.map((b) => <KartuBerita b={b} />)}</div>
+      : <div class="kosong"><h3>Belum ada berita</h3><p>Kabar kegiatan desa akan tampil di sini setelah diterbitkan.</p></div>}
+    {jumlahHalaman > 1 && (
+      <nav aria-label="Halaman berita">
+        {n > 1 && <a class="tombol garis" href={alamat(n - 1)}>Lebih baru</a>}
+        <span>Halaman {n} dari {jumlahHalaman}</span>
+        {n < jumlahHalaman && <a class="tombol garis" href={alamat(n + 1)}>Lebih lama</a>}
+      </nav>
+    )}
+  </section>
+</Dasar>
+<style>nav { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 1rem 1.5rem; margin-top: 2.5rem; }</style>

@@ -1,0 +1,20 @@
+{
+  "name": "padangratu-psw",
+  "private": true,
+  "type": "module",
+  "version": "1.0.0",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "konten": "node scripts/ambil-konten.mjs",
+    "build": "node scripts/ambil-konten.mjs && astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@fontsource-variable/plus-jakarta-sans": "^6.0.1",
+    "astro": "^7.5.4",
+    "sharp": "^0.35.6"
+  }
+}

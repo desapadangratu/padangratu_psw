@@ -1,0 +1,80 @@
+---
+import peta from '../data/peta.json';
+import { desa, angka } from '../lib/konten';
+const titik = (d: string) => [...d.matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map((m) => [+m[1], +m[2]]);
+const kotak = (t: number[][], ruang: number) => {
+  const x = t.map((p) => p[0]), y = t.map((p) => p[1]);
+  const w = Math.max(...x) - Math.min(...x), h = Math.max(...y) - Math.min(...y), r = Math.max(w, h) * ruang;
+  return [Math.min(...x) - r, Math.min(...y) - r, w + 2 * r, h + 2 * r].map((n) => +n.toFixed(1)).join(' ');
+};
+const vb = [
+  kotak(peta.kecamatan.flatMap((k) => titik(k.d)), 0.04),
+  kotak(titik(peta.kecamatan[0].d), 0.07),
+  kotak([...peta.dusun.flatMap((k) => titik(k.d)), [662, 100]], 0.05),
+];
+// Letak tulisan denah; Padang Terang bloknya kecil, jadi namanya di luar
+const tulis: Record<string, { x: number; y: number; baris: string[]; luar?: boolean }> = {
+  'Tanjung Ladan': { x: 465, y: -22, baris: ['Tanjung', 'Ladan'] },
+  Persawahan: { x: 512, y: 50, baris: ['Persawahan'] },
+  'Padang Ratu Induk': { x: 556, y: 119, baris: ['Padang Ratu'] },
+  'Pagar Banyu': { x: 582, y: 142, baris: ['Pagar', 'Banyu'] },
+  'Padang Terang': { x: 634, y: 132, baris: ['Padang', 'Terang'], luar: true },
+};
+const warna: Record<string, string> = { 'Tanjung Ladan': '#F2B84B', Persawahan: '#8FBF9F', 'Padang Ratu Induk': '#F5DFA0', 'Pagar Banyu': '#C99A6B', 'Padang Terang': '#1F5C3F' };
+const gt = peta.kecamatan.find((k) => k.nama === 'Gedong Tataan')!;
+const pr = peta.desa.find((k) => k.nama === 'Padang Ratu')!;
+---
+<div class="petak" data-muncul>
+  <div class="kartu-peta" data-peta data-tahap="3" data-vb={JSON.stringify(vb)}>
+    <ol class="jejak" aria-hidden="true">
+      <li><span>Kabupaten</span> Pesawaran</li><li><span>Kecamatan</span> Gedong Tataan</li><li><span>Desa</span> Padang Ratu</li>
+    </ol>
+    <svg viewBox={vb[2]} role="img" aria-label="Peta letak Desa Padang Ratu di Kecamatan Gedong Tataan, Kabupaten Pesawaran, beserta denah empat dusun dan persawahan" style="--u:.55">
+      <g class="t1">{peta.kecamatan.map((k) => <path d={k.d} class:list={{ pilih: k === gt }} />)}<text class="mulai" x={gt.kotak[2]} y={gt.pusat[1]} dx=".5em">Gedong Tataan</text></g>
+      <g class="t2">{peta.desa.map((k) => <path d={k.d} class:list={{ pilih: k === pr }} />)}<text class="mulai" x={pr.kotak[0]} y={pr.kotak[1]} dy="-.7em">Padang Ratu</text></g>
+      <g class="t3">{peta.dusun.map((k, i) => <g data-dusun={k.nama} style={`--i:${i}`}><path d={k.d} fill={warna[k.nama]} /><text class:list={{ mulai: tulis[k.nama].luar }} y={tulis[k.nama].y}>{tulis[k.nama].baris.map((s, j) => <tspan x={tulis[k.nama].x} dy={j ? '1.15em' : 0}>{s}</tspan>)}</text></g>)}</g>
+    </svg>
+  </div>
+  <div class="daftar">
+    <h3>Empat dusun</h3>
+    <ul>
+      {desa.dusun.map((d) => (
+        <li><button type="button" data-sorot={d.nama}><i style={`background:${warna[d.nama]}`}></i><b>{d.nama}</b><span>{angka(d.jiwa)} jiwa, {d.kk} KK</span></button></li>
+      ))}
+    </ul>
+    <p>Data penduduk {desa.penduduk.per}. Denah digambar ulang dari Peta Desa 2024 dan bukan acuan batas hukum.</p>
+  </div>
+</div>
+<style>
+  .petak { display: grid; gap: 1.5rem 2.5rem; align-items: center; }
+  .kartu-peta { position: relative; background: var(--putih); border: 1px solid var(--garis); border-radius: var(--sudut); overflow: hidden; }
+  svg { width: 100%; height: clamp(27rem, 74svh, 38rem); padding: 5rem 0 .75rem; overflow: visible; }
+  path { stroke: var(--putih); stroke-width: 1.4px; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+  .t1 path, .t2 path { fill: #cfdccf; }
+  .t1 .pilih, .t2 .pilih { fill: var(--daun); }
+  text { font-size: calc(var(--u) * 14px); font-weight: 700; text-anchor: middle; dominant-baseline: middle; pointer-events: none; }
+  .t3 text { fill: #212a24; }
+  .t1 text, .t2 text { fill: var(--tinta); paint-order: stroke; stroke: var(--putih); stroke-width: calc(var(--u) * 5px); stroke-linejoin: round; }
+  .mulai { text-anchor: start; }
+  .t1, .t2, .t3 > g { opacity: 0; transition: opacity .5s; }
+  [data-tahap='1'] .t1, [data-tahap='2'] .t2 { opacity: 1; }
+  [data-tahap='2'] .t1 { opacity: .4; } [data-tahap='2'] .t1 text { opacity: 0; }
+  [data-tahap='3'] .t2 { opacity: .28; } [data-tahap='3'] .t2 text { opacity: 0; } [data-tahap='3'] .t2 .pilih { fill: #cfdccf; }
+  [data-tahap='3'] .t3 > g { opacity: 1; transition-delay: calc(.45s + var(--i) * 110ms); }
+  .t3.ada-sorot > g { opacity: .22 !important; transition-delay: 0s !important; transition-duration: .2s; }
+  .t3.ada-sorot > g.sorot { opacity: 1 !important; }
+  .jejak { position: absolute; inset: 1rem 1rem auto; z-index: 1; display: flex; gap: .4rem; }
+  .jejak li { flex: 1; font-weight: 700; font-size: clamp(.86rem, 2.6vw, 1rem); line-height: 1.25; padding-top: .5rem; border-top: 4px solid var(--garis); color: #8b8f86; transition: color .4s, border-color .4s; }
+  .jejak span { display: block; font-size: .82rem; font-weight: 500; }
+  [data-tahap='1'] li:nth-child(1), [data-tahap='2'] li:nth-child(-n+2), [data-tahap='3'] li { border-color: var(--daun); }
+  [data-tahap='1'] li:nth-child(1), [data-tahap='2'] li:nth-child(2), [data-tahap='3'] li:nth-child(3) { color: var(--tinta); }
+  .daftar ul { margin-block: .9rem 1rem; border-top: 1px solid var(--garis); }
+  .daftar li { border-bottom: 1px solid var(--garis); }
+  .daftar button { width: 100%; display: grid; grid-template-columns: 1.1rem 1fr; gap: 0 .8rem; align-items: center; padding: .7rem .4rem; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; transition: background-color .18s, padding .2s var(--halus); }
+  .daftar i { width: 1.1rem; height: 1.1rem; border-radius: 4px; }
+  .daftar button span { grid-column: 2; color: var(--redup); font-size: .95rem; }
+  .daftar button[aria-pressed='true'] { background: var(--krem-tua); padding-left: .8rem; }
+  .daftar p { font-size: .9rem; color: var(--redup); }
+  @media (hover: hover) { .daftar button:hover { background: var(--krem-tua); padding-left: .8rem; } }
+  @media (min-width: 56rem) { .petak { grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); } }
+</style>

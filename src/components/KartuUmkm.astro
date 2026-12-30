@@ -1,0 +1,15 @@
+---
+import Foto from './Foto.astro';
+import { ringkas, type Umkm } from '../lib/konten';
+const { u } = Astro.props as { u: Umkm };
+---
+<article class="kartu" data-muncul data-kategori={u.kategori}>
+  <Foto nama={u.foto[0]} alt={`Foto ${u.nama}`} />
+  <div class="badan">
+    <span class="meta">{u.kategori}</span>
+    <h3><a href={`/umkm/${u.slug}/`}>{u.nama}</a></h3>
+    <p>{ringkas(u.deskripsi, 95)}</p>
+    <strong>{u.harga || 'Tanya harga ke penjual'}</strong>
+  </div>
+</article>
+<style>strong { margin-top: auto; padding-top: .3rem; color: var(--daun); }</style>

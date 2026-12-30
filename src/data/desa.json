@@ -1,0 +1,43 @@
+{
+  "nama": "Desa Padang Ratu",
+  "kecamatan": "Gedong Tataan",
+  "kabupaten": "Pesawaran",
+  "provinsi": "Lampung",
+  "kode": "18.09.01.2001",
+  "kontak": { "alamat": "", "telepon": "", "whatsapp": "", "email": "", "jam": "", "maps": "" },
+  "penduduk": { "total": 1989, "laki": 1011, "perempuan": 978, "kk": 612, "per": "Januari 2025" },
+  "dusun": [
+    { "nama": "Padang Ratu Induk", "kk": 199, "jiwa": 653, "kadus": "" },
+    { "nama": "Pagar Banyu", "kk": 167, "jiwa": 537, "kadus": "Darmawan" },
+    { "nama": "Padang Terang", "kk": 132, "jiwa": 428, "kadus": "Agus Setiawan" },
+    { "nama": "Tanjung Ladan", "kk": 114, "jiwa": 371, "kadus": "" }
+  ],
+  "batas": [
+    ["Utara", "Desa Sidodadi"],
+    ["Timur", "Desa Pampangan, Way Layap, dan Cipadang"],
+    ["Selatan", "Kebun karet PTPN 7"],
+    ["Barat", "Desa Padang Manis, Banjar Negeri, dan Sidodadi"]
+  ],
+  "jarak": [["Pusat kabupaten", "2 km"], ["Pusat kecamatan", "6 km"], ["Pusat provinsi", "35 km"], ["Ketinggian", "144 mdpl"]],
+  "fasilitas": [["TK/PAUD", 2], ["SD", 2], ["Posyandu", 4], ["Polindes", 1], ["Masjid jami'", 4], ["Musala", 1], ["TPA", 2]],
+  "perangkat": [
+    ["Sukri", "Kepala Desa"],
+    ["Yandori", "Sekretaris Desa"],
+    ["Suhaidi", "Kaur Keuangan"],
+    ["Yeti Novita Sari", "Kaur TU dan Umum"],
+    ["Ulil Absor", "Kaur Perencanaan"],
+    ["Nika Arlinda", "Kasi Pemerintahan"],
+    ["Ahmad Nayasi", "Kasi Kesra"],
+    ["Devin Surya Nugraha", "Kasi Pelayanan"]
+  ],
+  "bpd": [
+    ["Nuh Efendi", "Ketua"], ["Rismala Dewi", "Wakil"], ["Sisyono", "Sekretaris"],
+    ["Zaimmil Muttaqin", "Anggota"], ["Diana Yulisa", "Anggota"], ["Fakhrurizal", "Anggota"], ["Ervina", "Anggota"]
+  ],
+  "kades": [
+    ["M. Abdul Rahman Saleh", "Tahun belum tercatat"], ["Mariyun", "Tahun belum tercatat"],
+    ["Menang", "1945–1949"], ["M. Nur", "1950–1967"], ["A. Kadir Roni", "1967–1986"],
+    ["M. Syatir", "1988–2006"], ["Iwan Syamsuria", "2007–2013"], ["Sukri", "2013–2019"],
+    ["Azra Aria Faza, S.E. (penjabat)", "2019–2020"], ["Sukri", "2020–sekarang"]
+  ]
+}

@@ -1,0 +1,6 @@
+---
+import DaftarBerita from '../../../components/DaftarBerita.astro';
+import { jumlahHalaman } from '../../../lib/konten';
+export const getStaticPaths = () => Array.from({ length: jumlahHalaman - 1 }, (_, i) => ({ params: { n: String(i + 2) } }));
+---
+<DaftarBerita n={Number(Astro.params.n)} />
