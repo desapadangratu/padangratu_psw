@@ -4,6 +4,8 @@
 
 KKN Reguler Universitas Lampung 2027
 
+**Alamat situs:** https://padangratu.web.id
+
 Warga bisa membaca kabar, jadwal kegiatan, profil desa, potensi, dan produk UMKM. Admin desa mengisi semuanya dari HP lewat halaman `/kelola-desa/`, tanpa menyentuh kode.
 
 ![Beranda situs Desa Padang Ratu](docs/screenshots/01_beranda.jpg)

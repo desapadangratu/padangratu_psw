@@ -13,7 +13,7 @@ const pengaturan = {
   // Cloudflare > Turnstile > Site Key (bukan Secret Key)
   TURNSTILE_KUNCI_SITUS: '',
   // Alamat situs saat ini, tanpa garis miring di akhir
-  SITUS_ALAMAT: 'https://padangratu-psw.desa.id',
+  SITUS_ALAMAT: 'https://padangratu.web.id',
   // Ubah jadi 'ya' setelah desa menyetujui isinya. Selain itu Google tidak mengindeks.
   SITUS_RESMI: '',
 };
