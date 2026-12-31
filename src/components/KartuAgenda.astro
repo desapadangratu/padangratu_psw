@@ -1,0 +1,21 @@
+---
+import Ikon from './Ikon.astro';
+import { tanggalPanjang, type Agenda } from '../lib/situs';
+const { a } = Astro.props as { a: Agenda };
+const f = (o: Intl.DateTimeFormatOptions) => (a.tanggal ? new Intl.DateTimeFormat('id-ID', { ...o, timeZone: 'UTC' }).format(new Date(a.tanggal + 'T00:00:00Z')) : '');
+---
+<li data-muncul>
+  <time datetime={a.tanggal} aria-label={tanggalPanjang(a.tanggal)}><b>{f({ day: 'numeric' })}</b><span>{f({ month: 'short' })}</span></time>
+  <div>
+    <h3>{a.judul}</h3>
+    <p class="ket"><span><Ikon nama="kalender" />{f({ weekday: 'long' })}, {tanggalPanjang(a.tanggal)}</span>{a.waktu && <span><Ikon nama="jam" />{a.waktu}</span>}{a.tempat && <span><Ikon nama="lokasi" />{a.tempat}</span>}</p>
+    {a.isi && <p class="isinya">{a.isi}</p>}
+  </div>
+</li>
+<style>
+  li { display: flex; gap: 1.15rem; padding: 1.25rem; border: 1px solid var(--garis); border-radius: 18px; background: var(--putih); } li > div { min-width: 0; }
+  time { flex: none; display: grid; place-content: center; justify-items: center; width: 4.4rem; height: 4.8rem; border-radius: 14px; background: var(--daun); color: #fff; line-height: 1; } time b { font-size: 1.85rem; font-weight: 800; letter-spacing: -.04em; } time span { margin-top: .35rem; color: var(--kuning); font-size: .78rem; font-weight: 750; letter-spacing: .1em; text-transform: uppercase; }
+  h3 { line-height: 1.3; overflow-wrap: anywhere; }
+  .ket { display: flex; flex-wrap: wrap; gap: .2rem 1.1rem; margin-top: .5rem; color: var(--redup); font-size: .93rem; } .ket span { display: inline-flex; align-items: center; gap: .4rem; } .ket :global(.ikon) { color: #b27a10; }
+  .isinya { margin-top: .6rem; font-size: 1rem; line-height: 1.6; white-space: pre-line; overflow-wrap: anywhere; }
+</style>

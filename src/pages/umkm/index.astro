@@ -1,38 +1,7 @@
 ---
-import Dasar from '../../layouts/Dasar.astro';
-import KepalaHalaman from '../../components/KepalaHalaman.astro';
-import KartuUmkm from '../../components/KartuUmkm.astro';
-import { umkm } from '../../lib/konten';
-const kategori = [...new Set(umkm.map((u) => u.kategori))].sort((a, b) => a.localeCompare(b, 'id'));
+import DaftarUmkm from '../../tampilan/DaftarUmkm.astro';
+import { muat } from '../../lib/situs';
+const d = await muat(Astro.locals);
+if (!d) return Astro.rewrite('/cadangan/');
 ---
-<Dasar judul="Produk UMKM" deskripsi="Katalog produk usaha warga Desa Padang Ratu. Pesan langsung ke penjualnya lewat WhatsApp.">
-  <KepalaHalaman judul="Produk UMKM warga" teks="Pilih produk, lalu hubungi penjualnya langsung." foto="sangrai.jpg" posisi="center 60%" />
-  <section class="bagian isi">
-    {umkm.length > 0 && (
-      <div class="atas">
-        <div class="saring" data-saring hidden role="group" aria-label="Saring menurut kategori">
-          <button type="button" value="" aria-pressed="true">Semua</button>
-          {kategori.map((k) => <button type="button" value={k} aria-pressed="false">{k}</button>)}
-        </div>
-        <span data-jumlah aria-live="polite">{umkm.length} produk</span>
-      </div>
-    )}
-    {umkm.length ? <div class="kisi">{umkm.map((u) => <KartuUmkm u={u} />)}</div>
-      : <div class="kosong"><h3>Katalog sedang disusun</h3><p>Produk warga akan tampil di halaman ini setelah didata bersama pemiliknya.</p></div>}
-  </section>
-  <section class="daftar">
-    <div class="isi"><div><h2>Punya usaha di Padang Ratu?</h2><p>Siapkan foto produk, harga, dan nomor WhatsApp, lalu sampaikan ke kantor desa.</p></div><a class="tombol kuning" href="/kontak/">Hubungi desa</a></div>
-  </section>
-</Dasar>
-<style>
-  .atas { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .75rem 1.5rem; margin-bottom: 1.75rem; color: var(--redup); }
-  .saring { display: flex; flex-wrap: wrap; gap: .5rem; } .saring[hidden] { display: none; }
-  .saring button { min-height: 2.75rem; padding: .4rem 1.1rem; border: 1.5px solid var(--garis); border-radius: 10px; background: var(--putih); color: var(--tinta); font: inherit; font-size: 1rem; font-weight: 600; cursor: pointer; transition: background-color .18s, border-color .18s, transform .14s; }
-  .saring button:active { transform: scale(.96); }
-  .saring button[aria-pressed='true'] { background: var(--daun); border-color: var(--daun); color: #fff; }
-  @media (hover: hover) { .saring button:hover { border-color: var(--daun); } }
-  :global(.kartu[hidden]) { display: none; }
-  .daftar { background: var(--kopi); color: #fbf3e6; }
-  .daftar .isi { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1.5rem; padding-block: 2.75rem; }
-  .daftar p { margin-top: .5rem; }
-</style>
+<DaftarUmkm umkm={d.inti.umkm} />

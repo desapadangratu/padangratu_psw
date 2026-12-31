@@ -1,0 +1,22 @@
+---
+import '../../styles/global.css';
+import '../../styles/kelola.css';
+import { pengaturan, siap } from '../../lib/pengaturan';
+---
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Kelola situs desa</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" href="/ikon-kkn.png" type="image/png" />
+  </head>
+  <body class="kelola">
+    <main id="kelola" data-url={pengaturan.url} data-kunci={pengaturan.kunci} data-turnstile={pengaturan.turnstile} data-siap={siap ? 'ya' : ''}>
+      <p class="tengah">Memuat…</p>
+    </main>
+    <noscript><p class="tengah">Halaman ini perlu JavaScript.</p></noscript>
+    <script>import '../../kelola/mulai';</script>
+  </body>
+</html>

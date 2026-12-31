@@ -1,4 +1,4 @@
 import type { APIRoute } from 'astro';
-import { resmi } from '../lib/konten';
-export const GET: APIRoute = ({ site }) =>
-  new Response(resmi ? `User-agent: *\nAllow: /\nSitemap: ${new URL('sitemap.xml', site)}\n` : 'User-agent: *\nDisallow: /\n');
+import { pengaturan } from '../lib/pengaturan';
+export const GET: APIRoute = () =>
+  new Response(pengaturan.resmi ? `User-agent: *\nAllow: /\nSitemap: ${pengaturan.alamat}/sitemap.xml\n` : 'User-agent: *\nDisallow: /\n');

@@ -1,0 +1,23 @@
+---
+import { alamatFoto } from '../lib/situs';
+interface Props { nama: string; jabatan: string; foto?: string; utama?: boolean }
+const { nama, jabatan, foto = '', utama } = Astro.props;
+const src = foto && (Astro.locals.fotoSementara?.[foto] ?? (Astro.locals.pratinjau ? '' : alamatFoto(foto)?.src.replace('/1600.jpg', '/800.jpg')));
+const inisial = nama.split(' ').filter(Boolean).slice(0, 2).map((k) => k[0]).join('');
+---
+<li class:list={['orang', utama && 'utama']} data-muncul>
+  {src ? <img src={src} alt={`Foto ${nama}`} width="480" height="480" loading="lazy" decoding="async" /> : <span aria-hidden="true">{inisial}</span>}
+  <div><small>{jabatan}</small><h3>{nama}</h3></div>
+</li>
+<style>
+  .orang { display: flex; flex-direction: column; border: 1px solid var(--garis); border-radius: 18px; background: var(--putih); overflow: hidden; }
+  img, span { width: 100%; height: auto; aspect-ratio: 1 / .94; object-fit: cover; }
+  span { display: grid; place-items: center; background: linear-gradient(160deg, var(--daun-muda), #c9dccd); color: var(--daun); font-size: 2.6rem; font-weight: 750; letter-spacing: -.02em; }
+  div { padding: 1rem 1.1rem 1.2rem; }
+  small { display: block; color: var(--daun); font-size: .76rem; font-weight: 750; line-height: 1.4; letter-spacing: .08em; text-transform: uppercase; }
+  h3 { margin-top: .35rem; font-size: 1.12rem; line-height: 1.3; overflow-wrap: anywhere; }
+  .utama { flex-direction: row; align-items: center; max-width: 34rem; }
+  .utama :is(img, span) { flex: none; width: clamp(8.5rem, 34vw, 13rem); aspect-ratio: 1; }
+  .utama div { padding: 1.25rem 1.5rem; } .utama h3 { font-size: clamp(1.4rem, 1.1rem + 1.4vw, 1.9rem); letter-spacing: -.03em; }
+  @media (max-width: 30rem) { .orang:not(.utama) span { font-size: 2rem; } .orang:not(.utama) div { padding: .8rem .85rem 1rem; } .orang:not(.utama) h3 { font-size: 1.03rem; } small { font-size: .72rem; letter-spacing: .05em; } }
+</style>

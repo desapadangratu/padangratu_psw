@@ -1,0 +1,72 @@
+---
+import Dasar from '../layouts/Dasar.astro';
+import KepalaHalaman from '../components/KepalaHalaman.astro';
+import { nomorWa, tautanPeta, tautanWa, type Inti } from '../lib/situs';
+const { inti } = Astro.props as { inti: Inti };
+const k = inti.kontak;
+const wa = nomorWa(k.whatsapp);
+const adaNomor = !!(k.telepon || wa);
+---
+<Dasar judul="Kontak" deskripsi={adaNomor ? 'Alamat dan nomor kontak kantor Desa Padang Ratu, Gedong Tataan, Pesawaran.' : 'Letak kantor Desa Padang Ratu, Gedong Tataan, Pesawaran.'} gambar="bawaan:kakao-pohon">
+  <KepalaHalaman label="Hubungi kami" judul="Kontak Desa" teks={adaNomor ? 'Datang ke kantor desa atau hubungi lewat nomor di bawah.' : 'Letak kantor Desa Padang Ratu dan petunjuk jalannya.'} foto="bawaan:kakao-pohon" posisi="center 40%" />
+  <section class="bagian isi">
+    <div class="kantor">
+      <div>
+        <div class="peta" data-peta-kantor tabindex="0" role="group" aria-label="Peta letak Kantor Desa Padang Ratu">
+          <div data-petak></div>
+          <svg aria-hidden="true"><path data-luar fill-rule="evenodd" /><path data-garis /></svg>
+          <div class="titik" data-titik><svg viewBox="0 0 32 42" aria-hidden="true"><path d="M16 1C7.7 1 1 7.7 1 16c0 10.6 15 25 15 25s15-14.4 15-25C31 7.7 24.3 1 16 1z" /><circle cx="16" cy="16" r="5.5" /></svg><b>Kantor Desa</b></div>
+          <div class="zoom"><button type="button" data-zoom="1" aria-label="Perbesar peta">+</button><button type="button" data-zoom="-1" aria-label="Perkecil peta">−</button></div>
+          <a class="buka" href={tautanPeta(k.maps)} target="_blank" rel="noopener">Buka di Google Maps <span aria-hidden="true">↗</span></a>
+          <p class="sumber">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a></p>
+        </div>
+      </div>
+      <div class="info">
+        <p class="kecil">Kunjungi kantor desa</p>
+        <h2>Padang Ratu</h2>
+        <h3>Kantor Desa Padang Ratu</h3>
+        <p class="alamat">{k.alamat || 'Desa Padang Ratu, Kecamatan Gedong Tataan, Kabupaten Pesawaran, Lampung'}</p>
+        <a class="tombol kuning" href={tautanPeta(k.maps)} target="_blank" rel="noopener">Buka lokasi kantor desa <span aria-hidden="true">→</span></a>
+        {k.jam && <div class="lagi"><h3 class="putih">Jam pelayanan</h3><p>{k.jam}</p></div>}
+        {(adaNomor || k.email) && (
+          <div class="lagi">
+            <h3 class="putih">Hubungi kami</h3>
+            {k.telepon && <a class="emas" href={`tel:${k.telepon.replace(/[^\d+]/g, '')}`}>{k.telepon}</a>}
+            {k.email && <a class="emas" href={`mailto:${k.email}`}>{k.email}</a>}
+            {wa && <a class="tombol garis" href={tautanWa(wa, 'Halo, saya ingin bertanya kepada kantor Desa Padang Ratu.')} target="_blank" rel="noopener">Kirim WhatsApp <span aria-hidden="true">→</span></a>}
+          </div>
+        )}
+      </div>
+    </div>
+  </section>
+</Dasar>
+<style>
+  /* Cormorant Garamond (SIL Open Font License), hanya untuk judul di kartu ini */
+  @font-face { font-family: 'Cormorant Garamond'; font-weight: 600; font-display: swap; src: url('../fon/cormorant-garamond-latin-600-normal.woff2') format('woff2'); }
+  .kantor { display: grid; gap: 1.75rem; padding: clamp(1rem, 2.6vw, 2.25rem); border-radius: calc(var(--sudut) + 8px); background: var(--daun-tua); color: #fff; }
+  .kantor > * { min-width: 0; }
+  .peta { position: relative; height: clamp(20rem, 60svh, 32rem); border-radius: var(--sudut); overflow: hidden; background: #f2efe9; color: var(--tinta); cursor: grab; user-select: none; -webkit-user-select: none; }
+  .peta.seret { cursor: grabbing; }
+  .peta > [data-petak], .peta > svg { position: absolute; inset: 0; width: 100%; height: 100%; } .peta > svg { pointer-events: none; }
+  .peta :global([data-petak] img) { position: absolute; left: 0; top: 0; max-width: none; opacity: 0; transition: opacity .2s; } .peta :global([data-petak] img.siap) { opacity: 1; }
+  [data-luar] { fill: rgb(40 50 44 / .24); } [data-garis] { fill: none; stroke: #d0342c; stroke-width: 2.5; stroke-dasharray: 9 6; stroke-linejoin: round; }
+  .titik { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; visibility: hidden; } .hidup .titik { visibility: visible; }
+  .titik svg { position: absolute; left: -17px; top: -44px; width: 34px; height: 44px; max-width: none; filter: drop-shadow(0 3px 4px rgb(0 0 0 / .35)); } .titik path { fill: #d0342c; stroke: #fff; stroke-width: 1.5; } .titik circle { fill: #fff; }
+  .titik b { position: absolute; left: 22px; top: -40px; padding: .15rem .6rem; border-radius: 8px; background: var(--putih); box-shadow: 0 3px 10px rgb(0 0 0 / .25); font-size: 1rem; white-space: nowrap; }
+  .zoom { position: absolute; top: .75rem; right: .75rem; display: grid; border-radius: 10px; overflow: hidden; box-shadow: 0 3px 10px rgb(0 0 0 / .25); }
+  .zoom button { width: 2.9rem; height: 2.9rem; border: 0; background: var(--putih); color: var(--tinta); font-family: inherit; font-size: 1.6rem; font-weight: 600; line-height: 1; cursor: pointer; } .zoom button + button { border-top: 1px solid var(--garis); } .zoom button:disabled { color: #a9aca6; cursor: default; }
+  .zoom button:focus-visible { outline-offset: -3px; }
+  .sumber { position: absolute; right: 0; bottom: 0; padding: .1rem .55rem; border-top-left-radius: 8px; background: rgb(255 255 255 / .88); font-size: .85rem; } .sumber a { color: inherit; }
+  .buka { position: absolute; top: .75rem; left: .75rem; display: inline-flex; align-items: center; gap: .35rem; min-height: 2.9rem; padding: .5rem 1.1rem; border-radius: 10px; background: var(--daun-tua); color: var(--kuning); font-size: 1rem; font-weight: 700; text-decoration: none; box-shadow: 0 4px 14px rgb(0 0 0 / .35); transition: background-color .18s; }
+  @media (hover: hover) { .buka:hover { background: var(--daun); } }
+  .info { overflow-wrap: anywhere; }
+  .kecil { color: var(--kuning); font-size: .95rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
+  .info h2 { margin: .35rem 0 1.3rem; font-family: 'Cormorant Garamond', Georgia, serif; font-size: clamp(3rem, 2.3rem + 2.6vw, 4.25rem); font-weight: 600; line-height: 1; letter-spacing: -.01em; }
+  .info h3 { color: var(--kuning); font-size: 1.3rem; } .info h3.putih { color: #fff; font-size: 1.2rem; }
+  .info p:not(.kecil) { margin: .35rem 0 0; color: #d3dfd7; white-space: pre-line; } .info .alamat + .tombol { margin-top: 1rem; }
+  .lagi { margin-top: 1.4rem; padding-top: 1.3rem; border-top: 1px solid rgb(255 255 255 / .18); }
+  .emas { display: block; width: fit-content; padding-block: .25rem; color: var(--kuning); font-weight: 600; text-decoration: none; } @media (hover: hover) { .emas:hover { text-decoration: underline; } }
+  .lagi .garis { margin-top: .8rem; color: #fff; }
+  @media (hover: hover) { .lagi .garis:hover { background: #fff; border-color: #fff; color: var(--daun-tua); } }
+  @media (min-width: 60rem) { .kantor { grid-template-columns: 1.45fr 1fr; gap: 2.25rem; } .peta { height: 100%; min-height: 30rem; } }
+</style>

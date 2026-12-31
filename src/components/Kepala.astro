@@ -1,23 +1,34 @@
 ---
-import { Image } from 'astro:assets';
-import logo from '../assets/logo-pesawaran.jpg';
-const menu = [['Beranda', '/'], ['Profil', '/profil/'], ['Potensi', '/#potensi'], ['UMKM', '/umkm/'], ['Berita', '/berita/'], ['Kontak', '/kontak/']];
+import Ikon from './Ikon.astro';
+import { MENU, PROFIL } from '../lib/menu';
 const jalur = Astro.url.pathname;
-const aktif = (h: string) => (h === '/' ? jalur === '/' : !h.includes('#') && jalur.startsWith(h));
+const di = (h: string) => (!h.includes('#') && jalur === h ? 'page' : undefined);
+const aktif = (h: string) => (!h.includes('#') && jalur.startsWith(h) ? 'page' : undefined);
+const dalamProfil = jalur.startsWith('/profil/');
 ---
 <header>
   <div class="isi baris">
     <a class="merek" href="/">
-      <Image src={logo} alt="" width={34} height={44} densities={[1, 2]} loading="eager" />
-      <span><b>Desa Padang Ratu</b><small>Gedong Tataan, Pesawaran</small></span>
+      <img src="/logo-pesawaran.webp" alt="" width="34" height="44" />
+      <span><b>Desa Padang Ratu</b><small>Kabupaten Pesawaran</small></span>
     </a>
     <nav class="lebar" aria-label="Menu utama">
-      {menu.map(([n, h]) => <a href={h} aria-current={aktif(h) ? 'page' : undefined}>{n}</a>)}
+      <a href="/" aria-current={di('/')}>Beranda</a>
+      <details data-turun>
+        <summary class:list={[dalamProfil && 'aktif']}>Profil <Ikon nama="bawah" /></summary>
+        <div>{PROFIL.map(([n, h]) => <a href={h} aria-current={di(h)}>{n}</a>)}</div>
+      </details>
+      {MENU.map(([n, h]) => <a href={h} aria-current={aktif(h)}>{n}</a>)}
+      <a class="tombol" href="/galeri/" aria-current={aktif('/galeri/')}><Ikon nama="galeri" /> Galeri</a>
     </nav>
     <button class="buka" type="button" popovertarget="menu-hp" aria-label="Menu"><i></i><i></i></button>
   </div>
   <nav id="menu-hp" popover aria-label="Menu utama">
-    {menu.map(([n, h]) => <a href={h} aria-current={aktif(h) ? 'page' : undefined}>{n}</a>)}
+    <a href="/" aria-current={di('/')}>Beranda</a>
+    <p>Profil</p>
+    <div>{PROFIL.map(([n, h]) => <a href={h} aria-current={di(h)}>{n}</a>)}</div>
+    {MENU.map(([n, h]) => <a href={h} aria-current={aktif(h)}>{n}</a>)}
+    <a href="/galeri/" aria-current={aktif('/galeri/')}>Galeri</a>
   </nav>
   <div class="tapis" aria-hidden="true"></div>
 </header>
@@ -28,21 +39,33 @@ const aktif = (h: string) => (h === '/' ? jalur === '/' : !h.includes('#') && ja
   .merek { display: flex; align-items: center; gap: .7rem; color: var(--tinta); text-decoration: none; line-height: 1.2; }
   .merek img { height: 44px; width: auto; mix-blend-mode: multiply; }
   .merek b { display: block; font-size: 1.05rem; letter-spacing: -.01em; }
-  .merek small { font-size: .84rem; color: var(--redup); }
-  .lebar { display: none; gap: .25rem; }
-  .lebar a { position: relative; padding: .55rem .8rem; color: var(--tinta); font-size: 1rem; font-weight: 550; text-decoration: none; }
-  .lebar a::after { content: ''; position: absolute; inset: auto .8rem .3rem; height: 2.5px; background: var(--daun); transform: scaleX(0); transform-origin: left; transition: transform .22s var(--halus); }
-  .lebar a[aria-current]::after { transform: none; }
-  @media (hover: hover) { .lebar a:hover::after { transform: none; } }
+  .merek small { display: block; margin-top: .15rem; font-size: .72rem; letter-spacing: .09em; text-transform: uppercase; color: var(--redup); }
+  .lebar { display: none; align-items: center; gap: .15rem; }
+  .lebar > a:not(.tombol), summary { position: relative; display: flex; align-items: center; gap: .3rem; padding: .55rem .8rem; color: var(--tinta); font-size: 1rem; font-weight: 600; text-decoration: none; cursor: pointer; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  .lebar > a:not(.tombol)::after, summary::after { content: ''; position: absolute; inset: auto .8rem .2rem; height: 2.5px; border-radius: 2px; background: var(--kuning); transform: scaleX(0); transform-origin: left; transition: transform .22s var(--halus); }
+  .lebar > a[aria-current]:not(.tombol), summary.aktif { color: var(--daun); }
+  .lebar > a[aria-current]::after, summary.aktif::after, [open] > summary::after { transform: none; }
+  @media (hover: hover) { .lebar > a:hover::after, summary:hover::after { transform: none; } }
+  summary :global(.ikon) { width: 1em; height: 1em; stroke-width: 2.4; transition: transform .2s var(--halus); } [open] > summary :global(.ikon) { transform: rotate(180deg); }
+  details { position: relative; }
+  details > div { position: absolute; top: calc(100% + .5rem); left: -.4rem; width: 16.5rem; padding: .6rem; border: 1px solid var(--garis); border-radius: 18px; background: var(--putih); box-shadow: 0 18px 40px -16px rgb(58 40 20 / .4); }
+  details > div::before { content: ''; position: absolute; inset: -.6rem 0 auto; height: .6rem; } /* jembatan supaya tidak menutup saat tetikus turun */
+  details > div a { display: block; padding: .65rem .9rem; border-radius: 10px; color: var(--redup); font-size: 1rem; font-weight: 550; line-height: 1.35; text-decoration: none; }
+  details > div a[aria-current] { color: var(--daun); font-weight: 650; }
+  @media (hover: hover) { details > div a:hover { background: var(--daun-muda); color: var(--daun-tua); } }
+  .lebar .tombol { margin-left: .8rem; min-height: 2.75rem; padding: .5rem 1.15rem; border-radius: 12px; }
   .buka { width: 2.9rem; height: 2.9rem; display: grid; place-content: center; gap: 7px; border: 0; border-radius: 10px; background: var(--daun); cursor: pointer; transition: transform .14s; }
   .buka:active { transform: scale(.93); }
   .buka i { width: 20px; height: 2px; background: #fff; transition: transform .22s var(--halus); }
   header:has(#menu-hp:popover-open) .buka i:first-child { transform: translateY(4.5px) rotate(45deg); }
   header:has(#menu-hp:popover-open) .buka i:last-child { transform: translateY(-4.5px) rotate(-45deg); }
-  #menu-hp { position: fixed; inset: auto; top: 5.2rem; right: var(--tepi); margin: 0; width: min(17rem, calc(100vw - 2 * var(--tepi))); padding: .5rem; border: 1px solid var(--garis); border-radius: var(--sudut); background: var(--putih); box-shadow: 0 18px 40px -16px rgb(58 40 20 / .4); opacity: 0; transform: translateY(-8px); transition: opacity .18s, transform .18s var(--halus), display .18s allow-discrete, overlay .18s allow-discrete; }
+  #menu-hp { position: fixed; inset: auto; top: 5.2rem; right: var(--tepi); margin: 0; width: min(19rem, calc(100vw - 2 * var(--tepi))); padding: .5rem; border: 1px solid var(--garis); border-radius: var(--sudut); background: var(--putih); box-shadow: 0 18px 40px -16px rgb(58 40 20 / .4); opacity: 0; transform: translateY(-8px); transition: opacity .18s, transform .18s var(--halus), display .18s allow-discrete, overlay .18s allow-discrete; }
+  :global(body:has(.pratinjau)) #menu-hp { top: 8.6rem; }
   #menu-hp:popover-open { opacity: 1; transform: none; }
   @starting-style { #menu-hp:popover-open { opacity: 0; transform: translateY(-8px); } }
   #menu-hp a { display: block; padding: .75rem 1rem; border-radius: 9px; color: var(--tinta); font-weight: 600; text-decoration: none; }
+  #menu-hp p { padding: .7rem 1rem .2rem; font-size: .78rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--redup); } #menu-hp div { margin-left: 1rem; border-left: 2px solid var(--garis); } #menu-hp div a { padding-block: .6rem; font-size: 1.02rem; }
   #menu-hp a[aria-current] { background: var(--daun-muda); color: var(--daun-tua); }
   #menu-hp a:active { background: var(--krem-tua); }
   @media (min-width: 56rem) { .lebar { display: flex; } .buka, #menu-hp { display: none; } }

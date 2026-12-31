@@ -1,0 +1,16 @@
+---
+import DaftarGaleri from '../../../tampilan/DaftarGaleri.astro';
+import { ambilGaleri } from '../../../lib/basisdata';
+import { ALBUM_PER_HALAMAN as per, jadiAlbum, muat } from '../../../lib/situs';
+const n = /^[1-9]\d{0,3}$/.test(Astro.params.n ?? '') ? Number(Astro.params.n) : 0;
+if (n === 1) return Astro.redirect('/galeri/', 301);
+if (!n) return Astro.rewrite('/404/');
+// Halaman di luar jangkauan dijawab Supabase dengan galat 416, jadi jumlahnya dicek lebih dulu
+const d = await muat(Astro.locals, async () => {
+  const awal = await ambilGaleri(per);
+  return { jumlahHalaman: Math.ceil(awal.jumlah / per), isi: (n - 1) * per < awal.jumlah ? (await ambilGaleri(per, (n - 1) * per)).baris : null };
+});
+if (!d) return Astro.rewrite('/cadangan/');
+if (!d.lain.isi) return Astro.rewrite('/404/');
+---
+<DaftarGaleri n={n} jumlahHalaman={d.lain.jumlahHalaman} isi={d.lain.isi.map(jadiAlbum)} />

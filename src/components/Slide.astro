@@ -1,14 +1,11 @@
 ---
 import Foto from './Foto.astro';
-import { berita, ringkas, tanggalPanjang } from '../lib/konten';
-const tetap = [
-  { judul: 'Desa Padang Ratu', teks: 'Desa agraris di perbukitan Gedong Tataan, Kabupaten Pesawaran, Lampung.', foto: 'sawah.jpg', ke: '/profil/', ajak: 'Kenali desa' },
-  { judul: 'Kakao dari kebun warga', teks: 'Salah satu hasil utama desa, bersama padi, karet, dan palawija.', foto: 'kakao.jpg', ke: '/#potensi', ajak: 'Lihat potensi' },
-  { judul: 'Produk warga Padang Ratu', teks: 'Temukan usaha warga dan hubungi penjualnya langsung.', foto: 'kopi.jpg', ke: '/umkm/', ajak: 'Buka katalog' },
-];
-const kabar = berita.filter((b) => b.slide && b.foto.length).slice(0, 3)
-  .map((b) => ({ judul: b.judul, teks: `${tanggalPanjang(b.tanggal)}. ${ringkas(b.isi, 90)}`, foto: b.foto[0], ke: `/berita/${b.slug}/`, ajak: 'Baca berita' }));
-const semua = [tetap[0], ...kabar, ...tetap.slice(1)];
+import { ringkas, tanggalPanjang, type Berita, type Slide } from '../lib/situs';
+interface Props { slide: Slide[]; kabar: Berita[] }
+const { slide, kabar } = Astro.props;
+const berita = kabar.map((b) => ({ judul: b.judul, teks: `${tanggalPanjang(b.tanggal)}. ${ringkas(b.ringkas, 90)}`, foto: b.foto[0], ke: `/berita/${b.slug}/`, ajak: 'Baca berita' }));
+const utama = slide.length ? slide : [{ judul: 'Desa Padang Ratu', teks: 'Kecamatan Gedong Tataan, Kabupaten Pesawaran, Lampung.', foto: 'bawaan:sawah', ke: '/profil/', ajak: 'Kenali desa' }];
+const semua = [utama[0], ...berita, ...utama.slice(1)];
 ---
 <section class="slide" data-slide aria-roledescription="carousel" aria-label="Sorotan desa">
   <div class="rel" data-rel tabindex="0" aria-label="Geser untuk melihat sorotan lain">

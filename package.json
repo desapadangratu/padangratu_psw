@@ -2,19 +2,21 @@
   "name": "padangratu-psw",
   "private": true,
   "type": "module",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "engines": {
     "node": ">=22.12"
   },
   "scripts": {
     "dev": "astro dev",
-    "konten": "node scripts/ambil-konten.mjs",
-    "build": "node scripts/ambil-konten.mjs && astro build",
-    "preview": "astro preview"
+    "build": "astro build",
+    "preview": "astro preview",
+    "deploy": "cf deploy"
   },
   "dependencies": {
-    "@fontsource-variable/plus-jakarta-sans": "^6.0.1",
-    "astro": "^7.5.4",
-    "sharp": "^0.35.6"
+    "@astrojs/cloudflare": "^15.0.1",
+    "@fontsource-variable/plus-jakarta-sans": "^6.0.2",
+    "@supabase/supabase-js": "^2.121.0",
+    "astro": "^7.5.5",
+    "cf": "^1.4.0"
   }
 }

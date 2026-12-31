@@ -1,0 +1,11 @@
+---
+import DetailAlbum from '../../tampilan/DetailAlbum.astro';
+import { ambilSatuAlbum } from '../../lib/basisdata';
+import { jadiAlbum, muat } from '../../lib/situs';
+const slug = Astro.params.slug ?? '';
+if (!/^[a-z0-9-]{1,90}$/.test(slug)) return Astro.rewrite('/404/');
+const d = await muat(Astro.locals, () => ambilSatuAlbum(slug));
+if (!d) return Astro.rewrite('/cadangan/');
+if (!d.lain) return Astro.rewrite('/404/');
+---
+<DetailAlbum a={jadiAlbum(d.lain)} />

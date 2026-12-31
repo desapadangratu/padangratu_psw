@@ -1,0 +1,53 @@
+---
+// Menampilkan draf memakai tampilan situs yang asli. Draf dibaca dengan sesi admin sendiri,
+// jadi aturan RLS di database yang menentukan boleh atau tidaknya.
+import Beranda from '../../tampilan/Beranda.astro';
+import Profil from '../../tampilan/Profil.astro';
+import Kontak from '../../tampilan/Kontak.astro';
+import DetailBerita from '../../tampilan/DetailBerita.astro';
+import DaftarBerita from '../../tampilan/DaftarBerita.astro';
+import Pemerintahan from '../../tampilan/Pemerintahan.astro';
+import DetailAlbum from '../../tampilan/DetailAlbum.astro';
+import DetailUmkm from '../../tampilan/DetailUmkm.astro';
+import { ambilInti, type Baris } from '../../lib/basisdata';
+import { fotoDi } from '../../lib/foto';
+import { kepala, pengaturan, siap } from '../../lib/pengaturan';
+import { jadiAgenda, jadiAlbum, jadiBerita, jadiUmkm, susun } from '../../lib/situs';
+
+let k: Baris | undefined;
+if (Astro.request.method === 'POST' && siap) {
+  try {
+    const f = await Astro.request.formData();
+    const token = String(f.get('token') ?? ''), id = String(f.get('id') ?? '');
+    if (/^[\w.-]{20,4000}$/.test(token) && /^[0-9a-f-]{36}$/.test(id)) {
+      const minta = (jalur: string, isi?: unknown) => fetch(pengaturan.url + jalur, { method: isi ? 'POST' : 'GET', headers: { ...kepala(token), 'Content-Type': 'application/json' }, body: isi ? JSON.stringify(isi) : undefined, signal: AbortSignal.timeout(8000) });
+      const r = await minta(`/rest/v1/konten?id=eq.${id}&select=id,jenis,slug,urutan,data,tanggal_kunci`);
+      const baris = r.ok ? await r.json() : [];
+      k = baris[0];
+      if (k) {
+        const hariIni = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta' }).format(new Date());
+        k.tanggal = k.data.pilihan_tanggal === 'pilih' ? k.data.tanggal || hariIni : (k as any).tanggal_kunci || hariIni;
+        const foto = fotoDi(k.data).filter((x: string) => /^[0-9a-f-]{36}$/.test(x));
+        if (foto.length) {
+          const s = await minta('/storage/v1/object/sign/foto', { expiresIn: 900, paths: foto.map((x: string) => `${x}/1600.jpg`) });
+          const hasil: { path: string; signedURL: string | null }[] = s.ok ? await s.json() : [];
+          Astro.locals.fotoSementara = Object.fromEntries(hasil.filter((x) => x.signedURL).map((x) => [x.path.split('/')[0], `${pengaturan.url}/storage/v1${x.signedURL}`]));
+        }
+      }
+    }
+  } catch (e) { console.error('Pratinjau gagal:', (e as Error).message); }
+}
+if (!k) return new Response('Pratinjau tidak bisa dibuka. Kembali ke halaman kelola, lalu klik Pratinjau lagi.', { status: 403, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+const lain = (await ambilInti().catch(() => [])).filter((b) => b.id !== k.id);
+const inti = susun([...lain, k].sort((a, b) => a.urutan - b.urutan));
+Astro.locals.inti = inti;
+Astro.locals.pratinjau = true;
+---
+{k.jenis === 'berita' ? <DetailBerita b={jadiBerita(k)} lain={[]} />
+  : k.jenis === 'galeri' ? <DetailAlbum a={jadiAlbum(k)} />
+  : k.jenis === 'umkm' ? <DetailUmkm u={jadiUmkm(k)} />
+  : k.jenis === 'kontak' ? <Kontak inti={inti} />
+  : k.jenis === 'agenda' ? <DaftarBerita n={1} jumlahHalaman={1} isi={[]} agenda={[jadiAgenda(k)]} />
+  : k.jenis === 'pemerintah' ? <Pemerintahan inti={inti} />
+  : k.jenis === 'profil' ? <Profil inti={inti} />
+  : <Beranda inti={inti} berita={[]} kabar={[]} />}

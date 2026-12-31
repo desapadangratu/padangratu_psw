@@ -1,6 +1,13 @@
 import type { APIRoute } from 'astro';
-import { berita, umkm } from '../lib/konten';
-export const GET: APIRoute = ({ site }) => {
-  const jalur = ['', 'profil/', 'umkm/', 'berita/', 'kontak/', ...berita.filter((b) => !b.contoh).map((b) => `berita/${b.slug}/`), ...umkm.filter((u) => !u.contoh).map((u) => `umkm/${u.slug}/`)];
-  return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${jalur.map((j) => `<url><loc>${new URL(j, site)}</loc></url>`).join('')}</urlset>\n`, { headers: { 'Content-Type': 'application/xml' } });
+import { ambilAlamat } from '../lib/basisdata';
+import { pengaturan } from '../lib/pengaturan';
+// Disusun dari database setiap diminta, jadi berita dan produk baru langsung masuk.
+export const GET: APIRoute = async () => {
+  try {
+    const isi = (await ambilAlamat()).map((b) => `<url><loc>${pengaturan.alamat}/${b.jenis}/${b.slug}/</loc><lastmod>${(b.diubah ?? '').slice(0, 10)}</lastmod></url>`);
+    const tetap = ['', 'profil/', 'profil/pemerintah/', 'umkm/', 'berita/', 'galeri/', 'kontak/'].map((j) => `<url><loc>${pengaturan.alamat}/${j}</loc></url>`);
+    return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${[...tetap, ...isi].join('')}</urlset>\n`, { headers: { 'Content-Type': 'application/xml' } });
+  } catch {
+    return new Response(null, { status: 503, headers: { 'Retry-After': '300' } });
+  }
 };

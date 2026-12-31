@@ -1,13 +1,15 @@
 ---
 import Foto from './Foto.astro';
-import { ringkas, tanggalPanjang, type Berita } from '../lib/konten';
+import Ikon from './Ikon.astro';
+import { ringkas, tanggalPanjang, type Berita } from '../lib/situs';
 const { b } = Astro.props as { b: Berita };
 ---
 <article class="kartu" data-muncul>
   <Foto nama={b.foto[0]} alt="" />
   <div class="badan">
-    <time class="meta" datetime={b.tanggal}>{tanggalPanjang(b.tanggal)}</time>
+    <time class="meta" datetime={b.tanggal}><Ikon nama="kalender" />{tanggalPanjang(b.tanggal)}</time>
     <h3><a href={`/berita/${b.slug}/`}>{b.judul}</a></h3>
-    <p>{ringkas(b.isi)}</p>
+    <p>{ringkas(b.ringkas)}</p>
+    <span class="baca" aria-hidden="true">Baca selengkapnya <Ikon nama="panah" /></span>
   </div>
 </article>

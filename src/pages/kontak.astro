@@ -1,35 +1,7 @@
 ---
-import Dasar from '../layouts/Dasar.astro';
-import KepalaHalaman from '../components/KepalaHalaman.astro';
-import { desa, nomorWa, resmi, tautanPeta, tautanWa } from '../lib/konten';
-const k = desa.kontak;
-const wa = nomorWa(k.whatsapp);
-const kurang = [['alamat kantor', k.alamat], ['jam pelayanan', k.jam], ['telepon', k.telepon], ['WhatsApp', k.whatsapp], ['email', k.email]].filter(([, v]) => !v).map(([n]) => n);
+import Kontak from '../tampilan/Kontak.astro';
+import { muat } from '../lib/situs';
+const d = await muat(Astro.locals);
+if (!d) return Astro.rewrite('/cadangan/');
 ---
-<Dasar judul="Kontak" deskripsi="Alamat, jam pelayanan, dan nomor kontak kantor Desa Padang Ratu, Gedong Tataan, Pesawaran.">
-  <KepalaHalaman judul="Kontak desa" teks="Datang ke kantor desa atau hubungi lewat nomor di bawah." foto="kakao-pohon.jpg" posisi="center 40%" />
-  <section class="bagian isi susun">
-    <dl>
-      <div><dt>Kantor desa</dt><dd>{k.alamat || 'Desa Padang Ratu, Kecamatan Gedong Tataan, Kabupaten Pesawaran, Lampung'}</dd></div>
-      {k.jam && <div><dt>Jam pelayanan</dt><dd>{k.jam}</dd></div>}
-      {k.telepon && <div><dt>Telepon</dt><dd><a href={`tel:${k.telepon.replace(/[^\d+]/g, '')}`}>{k.telepon}</a></dd></div>}
-      {k.email && <div><dt>Email</dt><dd><a href={`mailto:${k.email}`}>{k.email}</a></dd></div>}
-    </dl>
-    <div class="aksi">
-      <h2>Mau ke kantor desa?</h2>
-      <p>Buka lokasi di Google Maps untuk petunjuk jalan.</p>
-      <a class="tombol" href={tautanPeta} target="_blank" rel="noopener">Buka Google Maps</a>
-      {wa && <a class="tombol garis" href={tautanWa(wa, 'Halo, saya ingin bertanya kepada kantor Desa Padang Ratu.')} target="_blank" rel="noopener">Kirim WhatsApp</a>}
-    </div>
-    {!resmi && kurang.length > 0 && <p class="catatan">Catatan pratinjau: {kurang.join(', ')} belum diisi. Catatan ini hilang di situs resmi.</p>}
-  </section>
-</Dasar>
-<style>
-  .susun { display: grid; gap: 2.5rem 4rem; align-items: start; }
-  dl div { padding: 1.1rem 0; border-top: 1px solid var(--garis); } dl div:last-child { border-bottom: 1px solid var(--garis); }
-  dt { color: var(--redup); } dd { font-size: 1.2rem; font-weight: 650; overflow-wrap: anywhere; white-space: pre-line; }
-  .aksi { display: grid; gap: .8rem; justify-items: start; background: var(--daun-muda); border-radius: var(--sudut); padding: clamp(1.4rem, 4vw, 2.25rem); }
-  .aksi h2 { font-size: 1.6rem; }
-  .catatan { grid-column: 1 / -1; max-width: none; background: #fff0cf; border-radius: 10px; padding: .8rem 1.1rem; font-size: .97rem; }
-  @media (min-width: 56rem) { .susun { grid-template-columns: 1.2fr 1fr; } }
-</style>
+<Kontak inti={d.inti} />

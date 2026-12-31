@@ -1,0 +1,35 @@
+---
+import Dasar from '../layouts/Dasar.astro';
+import KepalaHalaman from '../components/KepalaHalaman.astro';
+import KartuBerita from '../components/KartuBerita.astro';
+import KartuAgenda from '../components/KartuAgenda.astro';
+import type { Agenda, Berita } from '../lib/situs';
+interface Props { n: number; jumlahHalaman: number; isi: Berita[]; agenda?: Agenda[] }
+const { n, jumlahHalaman, isi, agenda = [] } = Astro.props;
+const alamat = (i: number) => (i === 1 ? '/berita/' : `/berita/halaman/${i}/`);
+---
+<Dasar judul={n > 1 ? `Kegiatan desa, halaman ${n}` : 'Kegiatan desa'} deskripsi="Jadwal kegiatan mendatang, berita, dan dokumentasi Desa Padang Ratu." gambar="bawaan:sawah">
+  <KepalaHalaman label="Agenda dan berita" judul="Kegiatan Desa" teks="Jadwal kegiatan yang akan datang dan kabar dari kegiatan yang sudah berjalan." foto="bawaan:sawah" posisi="center 45%" />
+  {n === 1 && (
+    <section class="bagian krem-tua" id="mendatang"><div class="isi">
+      <div class="judul-bagian"><div><p class="label">Agenda</p><h2>Kegiatan mendatang</h2></div></div>
+      {agenda.length ? <ul class="agenda">{agenda.map((a) => <KartuAgenda a={a} />)}</ul> : <p class="sepi">Belum ada jadwal kegiatan. Jadwal baru akan diumumkan di sini.</p>}
+    </div></section>
+  )}
+  <section class="bagian isi">
+    <div class="judul-bagian"><div><p class="label">Kabar desa</p><h2>Berita dan dokumentasi</h2></div></div>
+    {isi.length ? <div class="kisi">{isi.map((b) => <KartuBerita b={b} />)}</div>
+      : <div class="kosong"><h3>Belum ada berita</h3><p>Kabar kegiatan desa akan tampil di sini setelah diterbitkan.</p></div>}
+    {jumlahHalaman > 1 && (
+      <nav aria-label="Halaman berita">
+        {n > 1 && <a class="tombol garis" href={alamat(n - 1)}>Lebih baru</a>}
+        <span>Halaman {n} dari {jumlahHalaman}</span>
+        {n < jumlahHalaman && <a class="tombol garis" href={alamat(n + 1)}>Lebih lama</a>}
+      </nav>
+    )}
+  </section>
+</Dasar>
+<style>
+  .agenda { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 27rem), 1fr)); } .sepi { color: var(--redup); }
+  nav { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 1rem 1.5rem; margin-top: 2.5rem; }
+</style>

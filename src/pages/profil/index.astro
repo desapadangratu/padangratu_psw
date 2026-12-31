@@ -1,0 +1,7 @@
+---
+import Profil from '../../tampilan/Profil.astro';
+import { muat } from '../../lib/situs';
+const d = await muat(Astro.locals);
+if (!d) return Astro.rewrite('/cadangan/');
+---
+<Profil inti={d.inti} />

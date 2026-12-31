@@ -1,3 +1,7 @@
+import './peta';
+import './petaKantor';
+import { bentukUbin } from '../lib/mozaik';
+
 const pilih = <T extends Element>(s: string, akar: ParentNode = document) => [...akar.querySelectorAll<T>(s)];
 const tenang = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -30,6 +34,22 @@ if (!tenang.matches) {
 // Menu HP menutup saat tautan di halaman yang sama dipilih
 const menu = document.getElementById('menu-hp');
 menu?.addEventListener('click', (e) => { if ((e.target as Element).closest('a')) menu.hidePopover(); });
+// Letak menu mengikuti bawah kepala halaman, yang turun saat pita Pratinjau tampil
+const aturMenu = () => { if (menu) menu.style.top = `${Math.max(0, document.querySelector('header')!.getBoundingClientRect().bottom) + 8}px`; };
+menu?.addEventListener('beforetoggle', aturMenu);
+addEventListener('scroll', () => { if (menu?.matches(':popover-open')) aturMenu(); }, { passive: true });
+
+// Menu Profil: terbuka saat ditunjuk tetikus atau diklik, menutup saat klik di luar atau tombol Esc
+for (const d of pilih<HTMLDetailsElement>('[data-turun]')) {
+  let tutup = 0, ditunjuk = false;
+  d.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { clearTimeout(tutup); if (!d.open) { d.open = true; ditunjuk = true; } } });
+  d.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') tutup = window.setTimeout(() => { d.open = false; ditunjuk = false; }, 180); });
+  // Klik pertama setelah terbuka karena ditunjuk tidak menutupnya lagi
+  d.querySelector('summary')!.addEventListener('click', (e) => { if (ditunjuk) { e.preventDefault(); ditunjuk = false; } });
+  document.addEventListener('click', (e) => { if (!d.contains(e.target as Node) || (e.target as Element).closest('[data-turun] a')) d.open = false; });
+  d.addEventListener('keydown', (e) => { if (e.key === 'Escape' && d.open) { d.open = false; d.querySelector('summary')!.focus(); } });
+  d.addEventListener('focusout', (e) => { if (e.relatedTarget && !d.contains(e.relatedTarget as Node)) d.open = false; });
+}
 
 // Slideshow Beranda
 for (const akar of pilih<HTMLElement>('[data-slide]')) {
@@ -76,72 +96,47 @@ for (const akar of pilih<HTMLElement>('[data-slide]')) {
   addEventListener('resize', () => ke(posisi(), false));
 }
 
-// Peta: kabupaten > kecamatan > desa, diputar setiap kali kartunya masuk layar
-for (const kartu of pilih<HTMLElement>('[data-peta]')) {
-  const svg = kartu.querySelector('svg')!;
-  const vb: number[][] = JSON.parse(kartu.dataset.vb!).map((s: string) => s.split(' ').map(Number));
-  let sesi = 0, kini = vb[2];
-  const pasang = (v: number[]) => {
-    kini = v;
-    svg.setAttribute('viewBox', v.map((x) => x.toFixed(2)).join(' '));
-    const g = getComputedStyle(svg);
-    const w = svg.clientWidth, h = svg.clientHeight - parseFloat(g.paddingTop) - parseFloat(g.paddingBottom);
-    svg.style.setProperty('--u', String(Math.max(v[2] / w, v[3] / h)));
+// Galeri: foto dibuka besar di tempat. Tanpa skrip, tautannya membuka halaman album atau berkas foto.
+for (const kotak of pilih<HTMLDialogElement>('[data-besar]')) {
+  const img = kotak.querySelector('img')!, hitung = kotak.querySelector<HTMLElement>('[data-hitung]')!, ket = kotak.querySelector<HTMLElement>('[data-ket]')!;
+  let isi: { src: string; alt: string }[] = [], asal: HTMLElement | null = null, i = 0, x = 0;
+  const ke = (n: number) => {
+    i = (n + isi.length) % isi.length;
+    img.classList.add('muat');
+    img.src = isi[i].src; img.alt = isi[i].alt;
+    hitung.textContent = `${i + 1} / ${isi.length}`;
+    if (isi.length > 1) new Image().src = isi[(i + 1) % isi.length].src; // foto berikutnya disiapkan lebih dulu
   };
-  const jeda = (ms: number) => new Promise((s) => setTimeout(s, ms));
-  const zoom = (tuju: number[], ms: number, no: number) => new Promise<void>((selesai) => {
-    const asal = kini, mulai = performance.now();
-    const r = tuju[2] / asal[2];
-    const langkah = (t: number) => {
-      if (no !== sesi) return selesai();
-      const p = Math.min(1, (t - mulai) / ms);
-      const e = p < 0.5 ? 4 * p ** 3 : 1 - (-2 * p + 2) ** 3 / 2;
-      // Zoom geometris supaya lajunya terasa rata, titik fokus tetap menuju sasaran
-      const w = asal[2] * r ** e, k = Math.abs(1 - r) < 1e-6 ? e : (asal[2] - w) / (asal[2] - tuju[2]);
-      pasang([asal[0] + (tuju[0] - asal[0]) * k, asal[1] + (tuju[1] - asal[1]) * k, w, asal[3] + (tuju[3] - asal[3]) * k]);
-      p < 1 ? requestAnimationFrame(langkah) : selesai();
-    };
-    requestAnimationFrame(langkah);
+  const buka = (e: MouseEvent, dari: HTMLElement, daftar: typeof isi, n: number) => {
+    if (e.ctrlKey || e.metaKey || e.shiftKey || !daftar.length) return;
+    e.preventDefault();
+    isi = daftar; asal = dari;
+    pilih<HTMLButtonElement>('[data-arah]', kotak).forEach((b) => { b.hidden = isi.length < 2; });
+    hitung.hidden = isi.length < 2;
+    ke(n); kotak.showModal();
+  };
+  for (const s of ['load', 'error']) img.addEventListener(s, () => img.classList.remove('muat'));
+  const foto = pilih<HTMLAnchorElement>('[data-foto]');
+  foto.forEach((a, n) => a.addEventListener('click', (e) => buka(e, a, foto.map((f) => ({ src: f.href, alt: f.querySelector('img')?.alt ?? '' })), n)));
+  // Di daftar galeri, satu ubin berisi semua foto dari satu album
+  for (const a of pilih<HTMLAnchorElement>('[data-album]')) a.addEventListener('click', (e) => {
+    const judul = a.dataset.judul ?? '';
+    ket.hidden = false; ket.querySelector('b')!.textContent = judul; ket.querySelector('a')!.href = a.href;
+    buka(e, a, (JSON.parse(a.dataset.album!) as string[]).map((src, n) => ({ src, alt: `Foto ${n + 1}: ${judul}` })), 0);
   });
-  const siapkan = () => { sesi++; kartu.dataset.tahap = '1'; pasang(vb[0]); };
-  const putar = async () => {
-    siapkan();
-    const no = sesi;
-    await jeda(1300); if (no !== sesi) return;
-    kartu.dataset.tahap = '2'; await zoom(vb[1], 1500, no); await jeda(1100); if (no !== sesi) return;
-    kartu.dataset.tahap = '3'; await zoom(vb[2], 1500, no);
-  };
-  addEventListener('resize', () => pasang(kini));
-  if (tenang.matches) pasang(vb[2]);
-  else {
-    let sudah = false;
-    siapkan();
-    new IntersectionObserver(([e]) => {
-      if (e.intersectionRatio >= 0.5 && !sudah) { sudah = true; void putar(); }
-      else if (!e.isIntersecting && sudah) { sudah = false; siapkan(); }
-    }, { threshold: [0, 0.5] }).observe(kartu);
-  }
-  const lapis = svg.querySelector('.t3')!;
-  const tombol = pilih<HTMLButtonElement>('[data-sorot]');
-  let terkunci = '';
-  const sorot = (nama: string) => {
-    lapis.classList.toggle('ada-sorot', !!nama);
-    pilih<SVGGElement>('[data-dusun]', lapis).forEach((g) => g.classList.toggle('sorot', g.dataset.dusun === nama));
-  };
-  for (const b of tombol) {
-    b.setAttribute('aria-pressed', 'false');
-    b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') sorot(b.dataset.sorot!); });
-    b.addEventListener('pointerleave', () => sorot(terkunci));
-    b.addEventListener('click', () => {
-      terkunci = terkunci === b.dataset.sorot ? '' : b.dataset.sorot!;
-      tombol.forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.sorot === terkunci)));
-      if (terkunci && !tenang.matches && kartu.dataset.tahap !== '3') { sesi++; kartu.dataset.tahap = '3'; void zoom(vb[2], 900, sesi); }
-      sorot(terkunci);
-    });
-  }
+  pilih<HTMLButtonElement>('[data-arah]', kotak).forEach((b) => b.addEventListener('click', () => ke(i + Number(b.dataset.arah))));
+  kotak.querySelector('[data-tutup]')!.addEventListener('click', () => kotak.close());
+  kotak.addEventListener('click', (e) => { if (e.target === kotak) kotak.close(); });
+  kotak.addEventListener('keydown', (e) => { if (isi.length > 1 && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) ke(i + (e.key === 'ArrowLeft' ? -1 : 1)); });
+  // Geser dengan satu jari; dua jari tetap untuk memperbesar
+  kotak.addEventListener('touchstart', (e) => { x = e.touches.length === 1 ? e.touches[0].clientX : NaN; }, { passive: true });
+  kotak.addEventListener('touchend', (e) => { const d = e.changedTouches[0].clientX - x; if (isi.length > 1 && Math.abs(d) > 50 && (visualViewport?.scale ?? 1) < 1.05) ke(i + (d > 0 ? -1 : 1)); }, { passive: true });
+  kotak.addEventListener('close', () => asal?.focus({ preventScroll: true }));
 }
 
-// Saringan kategori UMKM
+const susunMozaik = (ubin: HTMLElement[]) => bentukUbin(ubin.length).forEach((b, n) => { ubin[n].dataset.ubin = b; });
+
+// Saringan kategori UMKM dan galeri
 for (const saring of pilih<HTMLElement>('[data-saring]')) {
   const kartu = pilih<HTMLElement>('[data-kategori]');
   const kabar = document.querySelector('[data-jumlah]');
@@ -153,6 +148,7 @@ for (const saring of pilih<HTMLElement>('[data-saring]')) {
     const ganti = () => {
       let n = 0;
       for (const k of kartu) { k.hidden = !!b.value && k.dataset.kategori !== b.value; k.classList.remove('tunggu'); if (!k.hidden) n++; }
+      susunMozaik(kartu.filter((k) => k.matches('[data-ubin]') && !k.hidden));
       if (kabar) kabar.textContent = `${n} produk`;
     };
     document.startViewTransition && !tenang.matches ? document.startViewTransition(ganti) : ganti();

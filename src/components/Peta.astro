@@ -1,80 +1,173 @@
 ---
 import peta from '../data/peta.json';
-import { desa, angka } from '../lib/konten';
+import { angka, tautanPeta, type Inti } from '../lib/situs';
+interface Props { profil: Inti['profil']; maps: string }
+const { profil, maps } = Astro.props;
 const titik = (d: string) => [...d.matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map((m) => [+m[1], +m[2]]);
 const kotak = (t: number[][], ruang: number) => {
   const x = t.map((p) => p[0]), y = t.map((p) => p[1]);
   const w = Math.max(...x) - Math.min(...x), h = Math.max(...y) - Math.min(...y), r = Math.max(w, h) * ruang;
   return [Math.min(...x) - r, Math.min(...y) - r, w + 2 * r, h + 2 * r].map((n) => +n.toFixed(1)).join(' ');
 };
-const vb = [
-  kotak(peta.kecamatan.flatMap((k) => titik(k.d)), 0.04),
-  kotak(titik(peta.kecamatan[0].d), 0.07),
-  kotak([...peta.dusun.flatMap((k) => titik(k.d)), [662, 100]], 0.05),
-];
-// Letak tulisan denah; Padang Terang bloknya kecil, jadi namanya di luar
-const tulis: Record<string, { x: number; y: number; baris: string[]; luar?: boolean }> = {
-  'Tanjung Ladan': { x: 465, y: -22, baris: ['Tanjung', 'Ladan'] },
-  Persawahan: { x: 512, y: 50, baris: ['Persawahan'] },
-  'Padang Ratu Induk': { x: 556, y: 119, baris: ['Padang Ratu'] },
-  'Pagar Banyu': { x: 582, y: 142, baris: ['Pagar', 'Banyu'] },
-  'Padang Terang': { x: 634, y: 132, baris: ['Padang', 'Terang'], luar: true },
-};
-const warna: Record<string, string> = { 'Tanjung Ladan': '#F2B84B', Persawahan: '#8FBF9F', 'Padang Ratu Induk': '#F5DFA0', 'Pagar Banyu': '#C99A6B', 'Padang Terang': '#1F5C3F' };
 const gt = peta.kecamatan.find((k) => k.nama === 'Gedong Tataan')!;
-const pr = peta.desa.find((k) => k.nama === 'Padang Ratu')!;
+const denah = kotak(peta.dusun.flatMap((k) => titik(k.d)), 0.03);
+const vb = [kotak(peta.kecamatan.flatMap((k) => titik(k.d)), 0.02), kotak(titik(gt.d), 0.03), denah];
+const warna: Record<string, string> = { 'Tanjung Ladan': '#F2B84B', Persawahan: '#8FBF9F', 'Padang Ratu Induk': '#F5DFA0', 'Pagar Banyu': '#C99A6B', 'Padang Terang': '#1F5C3F' };
+
+// Tulisan besar. Ukuran dan letaknya memakai satuan peta, dihitung supaya sebesar mungkin
+// tetapi seluruh hurufnya tetap di dalam wilayah. y tiap baris = garis dasar huruf.
+const besar = [
+  { tahap: 1, x: 515.1, y: 547.1, putar: -40, ukuran: 350, baris: [['KABUPATEN', -0.11], ['PESAWARAN', 0.855]] },
+  { tahap: 2, x: 1150.7, y: 97.7, putar: 0, ukuran: 167, baris: [['KEC. GEDONG', -0.1], ['TATAAN', 0.845]] },
+  { tahap: 3, x: 518.2, y: 58.7, putar: 55, ukuran: 23, baris: [['DESA PADANG RATU', 0.3725]] },
+] as const;
+// Nama dusun: ukuran dan kemiringannya mengikuti bentuk masing-masing blok
+const nama: Record<string, { x: number; y: number; putar: number; ukuran: number; baris: string[]; terang?: boolean }> = {
+  'Tanjung Ladan': { x: 464.8, y: -17.75, putar: 0, ukuran: 10.4, baris: ['Tanjung', 'Ladan'] },
+  Persawahan: { x: 498.2, y: 53, putar: 58, ukuran: 15, baris: ['Persawahan'] },
+  'Padang Ratu Induk': { x: 553.6, y: 124.8, putar: 0, ukuran: 12.6, baris: ['Padang', 'Ratu'] },
+  'Pagar Banyu': { x: 584.7, y: 143.9, putar: -30, ukuran: 10.8, baris: ['Pagar', 'Banyu'] },
+  'Padang Terang': { x: 616.5, y: 145.4, putar: -72, ukuran: 7.3, baris: ['Padang', 'Terang'], terang: true },
+};
+// Rumpun padi kecil di persawahan, disusun supaya tidak menabrak tulisan
+const padi = 'M462.5 4.5q-.4-2.6-3-3.8m3 3.8q.4-2.6 3-3.8m-3 3.8v-4.6M473.5 4.5q-.4-2.6-3-3.8m3 3.8q.4-2.6 3-3.8m-3 3.8v-4.6M484.5 4.5q-.4-2.6-3-3.8m3 3.8q.4-2.6 3-3.8m-3 3.8v-4.6M495.5 4.5q-.4-2.6-3-3.8m3 3.8q.4-2.6 3-3.8m-3 3.8v-4.6M506.5 4.5q-.4-2.6-3-3.8m3 3.8q.4-2.6 3-3.8m-3 3.8v-4.6M490.0 13.0q-.4-2.6-3-3.8m3 3.8q.4-2.6 3-3.8m-3 3.8v-4.6M501.0 13.0q-.4-2.6-3-3.8m3 3.8q.4-2.6 3-3.8m-3 3.8v-4.6M495.5 21.5q-.4-2.6-3-3.8m3 3.8q.4-2.6 3-3.8m-3 3.8v-4.6M506.5 21.5q-.4-2.6-3-3.8m3 3.8q.4-2.6 3-3.8m-3 3.8v-4.6M501.0 30.0q-.4-2.6-3-3.8m3 3.8q.4-2.6 3-3.8m-3 3.8v-4.6M506.5 38.5q-.4-2.6-3-3.8m3 3.8q.4-2.6 3-3.8m-3 3.8v-4.6M517.5 38.5q-.4-2.6-3-3.8m3 3.8q.4-2.6 3-3.8m-3 3.8v-4.6M528.5 38.5q-.4-2.6-3-3.8m3 3.8q.4-2.6 3-3.8m-3 3.8v-4.6M512.0 47.0q-.4-2.6-3-3.8m3 3.8q.4-2.6 3-3.8m-3 3.8v-4.6M523.0 47.0q-.4-2.6-3-3.8m3 3.8q.4-2.6 3-3.8m-3 3.8v-4.6M534.0 47.0q-.4-2.6-3-3.8m3 3.8q.4-2.6 3-3.8m-3 3.8v-4.6M517.5 55.5q-.4-2.6-3-3.8m3 3.8q.4-2.6 3-3.8m-3 3.8v-4.6M528.5 55.5q-.4-2.6-3-3.8m3 3.8q.4-2.6 3-3.8m-3 3.8v-4.6M523.0 64.0q-.4-2.6-3-3.8m3 3.8q.4-2.6 3-3.8m-3 3.8v-4.6M528.5 72.5q-.4-2.6-3-3.8m3 3.8q.4-2.6 3-3.8m-3 3.8v-4.6M534.0 81.0q-.4-2.6-3-3.8m3 3.8q.4-2.6 3-3.8m-3 3.8v-4.6M545.0 81.0q-.4-2.6-3-3.8m3 3.8q.4-2.6 3-3.8m-3 3.8v-4.6M556.0 81.0q-.4-2.6-3-3.8m3 3.8q.4-2.6 3-3.8m-3 3.8v-4.6M539.5 89.5q-.4-2.6-3-3.8m3 3.8q.4-2.6 3-3.8m-3 3.8v-4.6';
+const tahapan = [['Kabupaten', 'Pesawaran'], ['Kecamatan', 'Gedong Tataan'], ['Desa', 'Padang Ratu']];
 ---
 <div class="petak" data-muncul>
-  <div class="kartu-peta" data-peta data-tahap="3" data-vb={JSON.stringify(vb)}>
-    <ol class="jejak" aria-hidden="true">
-      <li><span>Kabupaten</span> Pesawaran</li><li><span>Kecamatan</span> Gedong Tataan</li><li><span>Desa</span> Padang Ratu</li>
-    </ol>
-    <svg viewBox={vb[2]} role="img" aria-label="Peta letak Desa Padang Ratu di Kecamatan Gedong Tataan, Kabupaten Pesawaran, beserta denah empat dusun dan persawahan" style="--u:.55">
-      <g class="t1">{peta.kecamatan.map((k) => <path d={k.d} class:list={{ pilih: k === gt }} />)}<text class="mulai" x={gt.kotak[2]} y={gt.pusat[1]} dx=".5em">Gedong Tataan</text></g>
-      <g class="t2">{peta.desa.map((k) => <path d={k.d} class:list={{ pilih: k === pr }} />)}<text class="mulai" x={pr.kotak[0]} y={pr.kotak[1]} dy="-.7em">Padang Ratu</text></g>
-      <g class="t3">{peta.dusun.map((k, i) => <g data-dusun={k.nama} style={`--i:${i}`}><path d={k.d} fill={warna[k.nama]} /><text class:list={{ mulai: tulis[k.nama].luar }} y={tulis[k.nama].y}>{tulis[k.nama].baris.map((s, j) => <tspan x={tulis[k.nama].x} dy={j ? '1.15em' : 0}>{s}</tspan>)}</text></g>)}</g>
+  <div class="kartu-peta" data-peta data-tahap="4" data-tulis="0" data-dekat data-vb={JSON.stringify(vb)}>
+    <div class="jejak" role="group" aria-label="Tahap peta">
+      {tahapan.map(([jenis, n], i) => <button type="button" data-ke-tahap={i + 1} aria-current={i === 2 ? 'step' : undefined}><span>{jenis}</span> <b>{n}</b></button>)}
+    </div>
+    <svg viewBox={vb[2]} role="img" aria-label="Peta letak Desa Padang Ratu di Kecamatan Gedong Tataan, Kabupaten Pesawaran, beserta denah empat dusun dan persawahan">
+      <g class="alas">{peta.kecamatan.map((w) => <path d={w.d} />)}</g>
+      <g class="kab">{peta.kecamatan.map((w) => <path d={w.d} class:list={{ inti: w === gt }} />)}</g>
+      <g class="kec">{peta.desa.map((w) => <path d={w.d} />)}</g>
+      <g class="desa">{peta.dusun.map((w, i) => (
+        <g data-dusun={w.nama} style={`--i:${i};--warna:${warna[w.nama]}`}>
+          <path d={w.d} />
+          {w.nama === 'Persawahan' && <path class="padi" d={padi} />}
+          <g class:list={['nama', { terang: nama[w.nama].terang }]} transform={`translate(${nama[w.nama].x} ${nama[w.nama].y}) rotate(${nama[w.nama].putar})`}>
+            {nama[w.nama].baris.map((s, j, semua) => <text font-size={nama[w.nama].ukuran} y={((j - (semua.length - 1) / 2 + 0.275) * nama[w.nama].ukuran).toFixed(2)}>{s}</text>)}
+          </g>
+        </g>
+      ))}</g>
+      {besar.map((b) => (
+        <g class="besar" data-untuk={b.tahap} transform={`translate(${b.x} ${b.y}) rotate(${b.putar})`}>
+          {b.baris.map(([s, y]) => <text font-size={b.ukuran} y={(y * b.ukuran).toFixed(2)}>{s}</text>)}
+        </g>
+      ))}
     </svg>
+    <div class="lokasi">
+      <b>Padang Ratu</b>
+      <p>Padang Ratu, Kec. Gedong Tataan, Kabupaten Pesawaran, Lampung, Indonesia</p>
+      <a href={tautanPeta(maps)} target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.3 7-11.5a7 7 0 0 0-14 0C5 14.7 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Buka di Google Maps</a>
+      <button type="button" data-putar-ulang hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a7 7 0 1 0 2.2-5.1M5 4v4h4"/></svg>Putar ulang</button>
+    </div>
   </div>
   <div class="daftar">
     <h3>Empat dusun</h3>
     <ul>
-      {desa.dusun.map((d) => (
-        <li><button type="button" data-sorot={d.nama}><i style={`background:${warna[d.nama]}`}></i><b>{d.nama}</b><span>{angka(d.jiwa)} jiwa, {d.kk} KK</span></button></li>
+      {profil.dusun.map((d) => (
+        <li><button type="button" data-sorot={d.nama}><i style={`background:${warna[d.nama]}`}></i><b>{d.nama}</b><span>{angka(d.jiwa)} jiwa, {angka(d.kk)} KK</span></button></li>
       ))}
     </ul>
-    <p>Data penduduk {desa.penduduk.per}. Denah digambar ulang dari Peta Desa 2024 dan bukan acuan batas hukum.</p>
+    <p>{profil.penduduk.per && `Data penduduk ${profil.penduduk.per}. `}Denah digambar ulang dari Peta Desa 2024 dan bukan acuan batas hukum.</p>
   </div>
 </div>
 <style>
-  .petak { display: grid; gap: 1.5rem 2.5rem; align-items: center; }
-  .kartu-peta { position: relative; background: var(--putih); border: 1px solid var(--garis); border-radius: var(--sudut); overflow: hidden; }
-  svg { width: 100%; height: clamp(27rem, 74svh, 38rem); padding: 5rem 0 .75rem; overflow: visible; }
-  path { stroke: var(--putih); stroke-width: 1.4px; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
-  .t1 path, .t2 path { fill: #cfdccf; }
-  .t1 .pilih, .t2 .pilih { fill: var(--daun); }
-  text { font-size: calc(var(--u) * 14px); font-weight: 700; text-anchor: middle; dominant-baseline: middle; pointer-events: none; }
-  .t3 text { fill: #212a24; }
-  .t1 text, .t2 text { fill: var(--tinta); paint-order: stroke; stroke: var(--putih); stroke-width: calc(var(--u) * 5px); stroke-linejoin: round; }
-  .mulai { text-anchor: start; }
-  .t1, .t2, .t3 > g { opacity: 0; transition: opacity .5s; }
-  [data-tahap='1'] .t1, [data-tahap='2'] .t2 { opacity: 1; }
-  [data-tahap='2'] .t1 { opacity: .4; } [data-tahap='2'] .t1 text { opacity: 0; }
-  [data-tahap='3'] .t2 { opacity: .28; } [data-tahap='3'] .t2 text { opacity: 0; } [data-tahap='3'] .t2 .pilih { fill: #cfdccf; }
-  [data-tahap='3'] .t3 > g { opacity: 1; transition-delay: calc(.45s + var(--i) * 110ms); }
-  .t3.ada-sorot > g { opacity: .22 !important; transition-delay: 0s !important; transition-duration: .2s; }
-  .t3.ada-sorot > g.sorot { opacity: 1 !important; }
-  .jejak { position: absolute; inset: 1rem 1rem auto; z-index: 1; display: flex; gap: .4rem; }
-  .jejak li { flex: 1; font-weight: 700; font-size: clamp(.86rem, 2.6vw, 1rem); line-height: 1.25; padding-top: .5rem; border-top: 4px solid var(--garis); color: #8b8f86; transition: color .4s, border-color .4s; }
-  .jejak span { display: block; font-size: .82rem; font-weight: 500; }
-  [data-tahap='1'] li:nth-child(1), [data-tahap='2'] li:nth-child(-n+2), [data-tahap='3'] li { border-color: var(--daun); }
-  [data-tahap='1'] li:nth-child(1), [data-tahap='2'] li:nth-child(2), [data-tahap='3'] li:nth-child(3) { color: var(--tinta); }
-  .daftar ul { margin-block: .9rem 1rem; border-top: 1px solid var(--garis); }
-  .daftar li { border-bottom: 1px solid var(--garis); }
-  .daftar button { width: 100%; display: grid; grid-template-columns: 1.1rem 1fr; gap: 0 .8rem; align-items: center; padding: .7rem .4rem; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; transition: background-color .18s, padding .2s var(--halus); }
-  .daftar i { width: 1.1rem; height: 1.1rem; border-radius: 4px; }
-  .daftar button span { grid-column: 2; color: var(--redup); font-size: .95rem; }
+  .petak { display: grid; gap: 1.5rem 2.5rem; }
+  .kartu-peta { position: relative; container: peta / inline-size; min-height: calc(clamp(27rem, 74svh, 38rem) + 2px); background: var(--putih); border: 1px solid var(--garis); border-radius: var(--sudut); overflow: hidden; }
+  .kartu-peta > svg { position: absolute; inset: 0; width: 100%; height: 100%; padding: 4.2rem .9rem .75rem; overflow: visible; }
+
+  /* Warna wilayah per tahap. Perubahannya memudar, zoom diatur skrip */
+  .kab path, .kec path, .desa path { stroke-linejoin: round; vector-effect: non-scaling-stroke; transition: fill .9s, stroke .9s, opacity .7s; }
+  .kab, .kec, .desa { transition: opacity .7s; }
+  .kab path, .kec path { fill: #cfdccf; stroke: var(--putih); stroke-width: 1.2px; }
+  /* Alas menutup celah halus antarkecamatan di tahap Kabupaten */
+  .alas path { fill: none; stroke: var(--daun); stroke-width: 4px; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+  .alas { opacity: 0; transition: opacity .5s; }
+  [data-tahap='1'] .alas { opacity: 1; }
+  .kec, .desa { opacity: 0; }
+  [data-tahap='1'] .kab path { fill: var(--daun); stroke: rgb(255 253 249 / .4); }
+  [data-tahap='2'] .kab .inti { fill: var(--daun); }
+  [data-tahap='2'] .kec path { fill: var(--daun); stroke: rgb(255 253 249 / .5); }
+  [data-tahap='2'] .kec { opacity: 1; }
+  [data-tahap='2'] .kab path:not(.inti) { opacity: .4; }
+  [data-tahap='3'] .kec, [data-tahap='4'] .kec { opacity: .28; }
+  [data-tahap='3'] .kab, [data-tahap='4'] .kab { opacity: 0; }
+  [data-tahap='3'] .desa, [data-tahap='4'] .desa { opacity: 1; }
+  .desa path { fill: var(--daun); stroke: var(--daun); stroke-width: 1.4px; }
+  [data-tahap='4'] .desa path { fill: var(--warna); stroke: var(--putih); transition-delay: calc(.25s + var(--i) * 220ms); }
+
+  .kartu-peta text { fill: var(--tinta); text-anchor: middle; pointer-events: none; }
+  .nama, .desa .padi { opacity: 0; transition: opacity .3s; }
+  .nama text { font-weight: 700; }
+  .kartu-peta .terang text { fill: #fff; }
+  .desa .padi { fill: none; stroke: #4f8a68; stroke-width: 1.3px; stroke-linecap: round; }
+  [data-tahap='4'] .nama, [data-tahap='4'] .desa .padi { opacity: 1; transition: opacity .5s calc(.65s + var(--i) * 220ms); }
+  [data-tahap='4'] .desa .padi { fill: none; stroke: #4f8a68; }
+  .besar { opacity: 0; transition: opacity .4s; }
+  .kartu-peta .besar text { font-weight: 800; fill: #fff; }
+  [data-tulis='1'] [data-untuk='1'], [data-tulis='2'] [data-untuk='2'], [data-tulis='3'] [data-untuk='3'] { opacity: 1; }
+
+  .desa > g { transition: opacity .2s; }
+  .desa.ada-sorot > g { opacity: .2; }
+  .desa.ada-sorot > .sorot { opacity: 1; }
+
+  /* Tahap peta: tulisan biasa dengan garis bawah, sama seperti menu di atas */
+  .jejak { position: absolute; inset: .9rem 1.25rem auto; z-index: 1; display: flex; justify-content: space-between; gap: .75rem; }
+  .jejak button { flex: 1 1 auto; padding: .3rem 0 .5rem; border: 0; background: none; color: var(--tinta); font: inherit; line-height: 1.3; text-align: left; white-space: nowrap; cursor: pointer; }
+  .jejak span { display: block; font-size: .9rem; color: var(--redup); }
+  .jejak b { position: relative; display: inline-block; padding-bottom: .3rem; font-size: clamp(.74rem, 3.7vw, 1.15rem); }
+  .jejak b::after { content: ''; position: absolute; inset: auto 0 0; height: 2.5px; background: var(--daun); transform: scaleX(0); transform-origin: left; transition: transform .25s var(--halus); }
+  .jejak [aria-current] b::after { transform: none; }
+
+  /* Kartu lokasi: hanya ada saat peta sudah di desa */
+  .lokasi { position: absolute; left: 1.1rem; bottom: 1.1rem; z-index: 1; width: min(17.5rem, 46%); padding: .9rem 1rem .8rem; border-radius: 12px; background: rgb(239 230 213 / .6); font-size: .95rem; line-height: 1.45; visibility: hidden; opacity: 0; transform: translateY(8px); transition: opacity .35s, transform .35s var(--halus), visibility 0s .35s; }
+  [data-dekat] .lokasi { visibility: visible; opacity: 1; transform: none; transition-delay: 0s; }
+  .lokasi b { font-size: 1.1rem; }
+  .lokasi p { margin: .1rem 0 .4rem; color: var(--redup); }
+  .lokasi button { border: 0; background: none; color: var(--daun); font: inherit; cursor: pointer; }
+  .lokasi button[hidden] { display: none; }
+  .lokasi a, .lokasi button { margin-right: 1rem; padding-inline: 0; display: inline-flex; align-items: center; gap: .4rem; padding-block: .3rem; font-weight: 650; text-decoration: none; }
+  .lokasi svg { flex: none; width: 1.15rem; height: 1.15rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+
+  .daftar { display: flex; flex-direction: column; min-width: 0; }
+  .daftar h3 { font-size: 1.35rem; line-height: 1; }
+  .daftar ul { flex: 1; display: flex; flex-direction: column; margin-block: 1rem; border-top: 1px solid var(--garis); }
+  .daftar li { flex: 1; display: flex; border-bottom: 1px solid var(--garis); }
+  .daftar button { width: 100%; display: grid; grid-template-columns: 1.4rem 1fr; gap: .1rem .95rem; align-content: center; align-items: center; padding: .9rem .4rem; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; transition: background-color .18s, padding .2s var(--halus); }
+  .daftar i { width: 1.4rem; height: 1.4rem; border-radius: 5px; }
+  .daftar b { font-size: 1.2rem; }
+  .daftar button span { grid-column: 2; color: var(--redup); font-size: 1.05rem; }
   .daftar button[aria-pressed='true'] { background: var(--krem-tua); padding-left: .8rem; }
-  .daftar p { font-size: .9rem; color: var(--redup); }
-  @media (hover: hover) { .daftar button:hover { background: var(--krem-tua); padding-left: .8rem; } }
-  @media (min-width: 56rem) { .petak { grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); } }
+  .daftar p { font-size: .97rem; line-height: 1.55; color: var(--redup); }
+  @media (hover: hover) {
+    .daftar li button:hover { background: var(--krem-tua); padding-left: .8rem; }
+    .jejak button:hover b::after { transform: none; }
+    .lokasi a:hover, .lokasi button:hover { text-decoration: underline; }
+  }
+  @media (max-width: 40rem) {
+    .kartu-peta { min-height: clamp(33rem, 100svh - 6.5rem, 44rem); }
+    .jejak { inset-inline: 1rem; gap: .5rem; }
+    .kartu-peta > svg { padding: 4.8rem .4rem .6rem; }
+  }
+  /* Di peta yang sempit kartunya melebar di bawah denah; skrip menggeser denah ke atas supaya tidak tertutup */
+  @container peta (max-width: 41rem) {
+    .lokasi { inset: auto .6rem .6rem; width: auto; padding: .6rem .85rem .4rem; font-size: .9rem; }
+    .lokasi p { max-width: none; margin-bottom: .1rem; }
+  }
+  @media (min-width: 56rem) {
+    .petak { grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); align-items: center; }
+    /* Desktop: daftar ringkas seperti rancangan awal, tidak direntangkan setinggi peta */
+    .daftar { display: block; }
+    .daftar h3 { font-size: 1.2rem; line-height: 1.15; }
+    .daftar ul { display: block; margin-block: .9rem 1rem; }
+    .daftar button { grid-template-columns: 1.1rem 1fr; gap: 0 .8rem; padding: .7rem .4rem; }
+    .daftar i { width: 1.1rem; height: 1.1rem; border-radius: 4px; }
+    .daftar b { font-size: inherit; }
+    .daftar button span { font-size: .95rem; }
+    .daftar p { font-size: .9rem; line-height: 1.65; }
+    .daftar button[aria-pressed='true'] { padding-left: .8rem; }
+  }
 </style>

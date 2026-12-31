@@ -1,0 +1,63 @@
+---
+import Dasar from '../layouts/Dasar.astro';
+import KepalaHalaman from '../components/KepalaHalaman.astro';
+import Ikon from '../components/Ikon.astro';
+import { angka, paragraf, type Inti } from '../lib/situs';
+const { inti } = Astro.props as { inti: Inti };
+const p = inti.profil, g = inti.pemerintah;
+const kadus = new Map(g.kadus);
+const terbanyak = Math.max(1, ...p.dusun.map((d) => d.jiwa));
+---
+<Dasar judul="Profil desa" deskripsi="Sejarah, wilayah, dan penduduk Desa Padang Ratu, Gedong Tataan, Pesawaran." gambar="bawaan:padi">
+  <KepalaHalaman label="Mengenal desa" judul="Profil Desa" teks="Sejarah, wilayah, dan penduduk Padang Ratu." foto="bawaan:padi" />
+
+  <section class="bagian isi dua">
+    <div><p class="label">Asal-usul</p><h2>Sejarah</h2></div>
+    <div class="cerita">{paragraf(p.sejarah).map((x) => <p>{x}</p>)}</div>
+  </section>
+
+  <section class="bagian krem-tua">
+    <div class="isi">
+      <div class="judul-bagian"><div><p class="label">Batas dan fasilitas</p><h2>Wilayah</h2></div></div>
+      <div class="wilayah">
+        <div data-muncul><h3>Batas desa</h3><dl>{p.batas.map(([a, b]) => <div><dt>{a}</dt><dd>{b}</dd></div>)}</dl></div>
+        <div data-muncul><h3>Jarak dan ketinggian</h3><dl>{p.jarak.map(([a, b]) => <div><dt>{a}</dt><dd>{b}</dd></div>)}</dl></div>
+        <div data-muncul><h3>Fasilitas</h3><dl>{p.fasilitas.map(([a, b]) => <div><dt>{a}</dt><dd>{b}</dd></div>)}</dl></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="bagian isi">
+    <div class="judul-bagian"><div><p class="label">Kependudukan</p><h2>Penduduk per dusun</h2><p>{angka(p.penduduk.total)} jiwa: {angka(p.penduduk.laki)} laki-laki dan {angka(p.penduduk.perempuan)} perempuan. {p.penduduk.per && `Data ${p.penduduk.per}.`}</p></div><a class="maju" href="/#peta">Lihat denah dusun</a></div>
+    <ul class="batang">
+      {p.dusun.map((d) => <li><div><b>{d.nama}</b><span>{angka(d.jiwa)} jiwa, {d.kk} KK</span></div><i style={`width:${(d.jiwa / terbanyak) * 100}%`}></i><small>Kepala dusun: {kadus.get(d.nama) || 'dalam proses penjaringan'}</small></li>)}
+    </ul>
+  </section>
+
+  <section class="bagian krem-tua">
+    <div class="isi">
+      <div class="judul-bagian"><div><p class="label">Pemerintahan</p><h2>Yang melayani desa</h2></div></div>
+      <div class="pintu">
+        <a href="/profil/pemerintah/"><b>Pemerintah Desa</b><span>Kepala desa, perangkat, dan BPD</span><Ikon nama="panah" /></a>
+      </div>
+    </div>
+  </section>
+</Dasar>
+<style>
+  .dua { display: grid; gap: 1.5rem 4rem; align-items: start; }
+  .cerita { display: grid; gap: 1.1rem; font-size: 1.125rem; }
+  .wilayah { display: grid; gap: 2.25rem 3rem; }
+  .wilayah h3 { margin-bottom: .6rem; }
+  dl div { display: flex; justify-content: space-between; gap: 1.5rem; padding: .6rem 0; border-top: 1px solid #d8ccb5; }
+  dt { color: var(--redup); } dd { font-weight: 600; text-align: right; }
+  .batang { display: grid; gap: 1.4rem; }
+  .batang div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; }
+  .batang i { display: block; height: 12px; margin-block: .35rem; border-radius: 3px; background: var(--daun); }
+  small { font-size: .92rem; color: var(--redup); }
+  .wilayah dl, .batang { font-size: 1.05rem; }
+  .pintu { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); }
+  .pintu a { position: relative; display: grid; gap: .25rem; padding: 1.4rem 3.75rem 1.4rem 1.5rem; border: 1px solid var(--garis); border-radius: var(--sudut); background: var(--putih); color: var(--tinta); text-decoration: none; transition: border-color .18s; } .pintu b { font-size: 1.2rem; letter-spacing: -.01em; line-height: 1.3; } .pintu span { color: var(--redup); font-size: 1rem; }
+  .pintu :global(.ikon) { position: absolute; right: 1.4rem; top: 50%; translate: 0 -50%; font-size: 1.2rem; color: var(--daun); transition: transform .2s var(--halus); }
+  @media (hover: hover) { .pintu a:hover { border-color: var(--daun); } .pintu a:hover :global(.ikon) { transform: translateX(4px); } }
+  @media (min-width: 56rem) { .dua { grid-template-columns: 1fr 1.7fr; } .wilayah { grid-template-columns: 1.3fr 1fr 1fr; } }
+</style>

@@ -1,12 +1,12 @@
 ---
-import { Image } from 'astro:assets';
-import { foto } from '../lib/konten';
+import { alamatFoto } from '../lib/situs';
 interface Props { nama?: string; alt: string; sizes?: string; utama?: boolean; class?: string }
 const { nama, alt, sizes = '(min-width: 60rem) 24rem, 100vw', utama, class: kelas } = Astro.props;
-const g = foto(nama);
+const sementara = nama && Astro.locals.fotoSementara?.[nama];
+const g = sementara ? { src: sementara, srcset: '' } : alamatFoto(nama);
 ---
 <div class:list={['foto', kelas, !g && 'siap tanpa']}>
-  {g && <Image src={g} alt={alt} widths={[400, 800, 1200, 1527].filter((w) => w <= g.width).concat(g.width < 400 ? [g.width] : [])} sizes={sizes} quality={72} loading={utama ? 'eager' : 'lazy'} fetchpriority={utama ? 'high' : 'auto'} />}
+  {g && <img src={g.src} srcset={g.srcset || undefined} alt={alt} sizes={g.srcset ? sizes : undefined} loading={utama ? 'eager' : 'lazy'} fetchpriority={utama ? 'high' : 'auto'} decoding="async" />}
 </div>
 <style>
   .tanpa { background: var(--tapis) center / 64px 28px; }

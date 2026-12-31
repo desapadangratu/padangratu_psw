@@ -1,37 +1,50 @@
 ---
-import { desa, tautanPeta } from '../lib/konten';
-const k = desa.kontak;
+import Ikon from './Ikon.astro';
+import { PROFIL } from '../lib/menu';
+import { KOSONG, nomorWa, tautanWa } from '../lib/situs';
+const k = (Astro.locals.inti ?? KOSONG).kontak;
+const wa = nomorWa(k.whatsapp);
 ---
 <footer>
+  <img class="latar" src="/foto/sawah-800.webp" alt="" loading="lazy" decoding="async" />
   <div class="tapis" aria-hidden="true"></div>
   <div class="isi susun">
-    <div>
-      <p class="nama">Pemerintah Desa Padang Ratu</p>
-      <p>{k.alamat || 'Kecamatan Gedong Tataan, Kabupaten Pesawaran, Lampung'}</p>
-      {k.jam && <p>{k.jam}</p>}
+    <div class="desa">
+      <a class="merek" href="/"><img src="/logo-pesawaran.webp" alt="" width="34" height="44" /><span><b>Desa Padang Ratu</b><small>Kabupaten Pesawaran</small></span></a>
+      <p>Desa agraris di perbukitan Gedong Tataan, Kabupaten Pesawaran, Lampung.</p>
+      {wa && <a class="wa" href={tautanWa(wa, 'Halo, saya ingin bertanya kepada kantor Desa Padang Ratu.')} target="_blank" rel="noopener" aria-label="WhatsApp kantor desa"><Ikon nama="whatsapp" /></a>}
     </div>
-    <nav aria-label="Menu bawah">
-      <a href="/profil/">Profil desa</a><a href="/#potensi">Potensi</a><a href="/umkm/">Produk UMKM</a><a href="/berita/">Berita</a>
-    </nav>
-    <nav aria-label="Kontak">
-      <a href="/kontak/">Hubungi desa</a><a href={tautanPeta} target="_blank" rel="noopener">Buka di Google Maps</a>
-      {k.telepon && <a href={`tel:${k.telepon.replace(/[^\d+]/g, '')}`}>{k.telepon}</a>}
-      {k.email && <a href={`mailto:${k.email}`}>{k.email}</a>}
-    </nav>
+    <nav aria-label="Profil"><h2>Profil</h2>{PROFIL.map(([n, h]) => <a href={h}>{n}</a>)}</nav>
+    <nav aria-label="Informasi desa"><h2>Informasi Desa</h2><a href="/berita/">Kegiatan dan Berita</a><a href="/#potensi">Potensi Desa</a><a href="/umkm/">Produk UMKM</a><a href="/galeri/">Galeri</a></nav>
+    <div class="kontak">
+      <h2><a href="/kontak/">Kontak Desa</a></h2>
+      <a href="/kontak/"><Ikon nama="lokasi" /><span>{k.alamat || 'Kecamatan Gedong Tataan, Kabupaten Pesawaran, Lampung'}</span></a>
+      {k.telepon && <a href={`tel:${k.telepon.replace(/[^\d+]/g, '')}`}><Ikon nama="telepon" /><span>{k.telepon}</span></a>}
+      {k.email && <a href={`mailto:${k.email}`}><Ikon nama="surel" /><span>{k.email}</span></a>}
+      {k.jam && <a href="/kontak/"><Ikon nama="jam" /><span>{k.jam}</span></a>}
+    </div>
   </div>
   <div class="isi bawah">
-    <p>© {new Date().getFullYear()} Desa Padang Ratu. Dibuat bersama mahasiswa KKN 2027.</p>
-    <p>Foto suasana dari Unsplash, bukan foto desa.</p>
+    <p>© 2027 <b>KKN Reguler Universitas Lampung</b> All Rights Reserved</p>
   </div>
 </footer>
 <style>
-  footer { grid-row: 4; background: var(--daun-tua); color: #dce8df; }
+  footer { position: relative; isolation: isolate; grid-row: 4; background: var(--daun-tua); color: #c9d8ce; font-size: 1rem; line-height: 1.6; overflow: hidden; }
+  .latar { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; opacity: .13; filter: grayscale(1); }
   .tapis { height: 14px; background: var(--tapis); }
-  .susun { display: grid; gap: 2rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); padding-block: 2.75rem 2rem; }
-  .susun > div { grid-column: span 1; }
-  .nama { color: #fff; font-weight: 700; font-size: 1.15rem; margin-bottom: .4rem; }
+  .susun { display: grid; gap: 2.25rem 2.5rem; padding-block: 3.25rem 2.75rem; }
+  .susun > * { min-width: 0; }
+  h2 { margin-bottom: 1rem; color: #fff; font-size: 1.05rem; font-weight: 700; letter-spacing: -.01em; }
+  .merek { display: flex; align-items: center; gap: .75rem; color: #fff; text-decoration: none; line-height: 1.2; } .merek img { width: 34px; height: 44px; padding: 2px; border-radius: 5px; background: #fff; }
+  .merek b { display: block; font-size: 1.1rem; letter-spacing: -.01em; } .merek small { display: block; margin-top: .2rem; font-size: .72rem; letter-spacing: .09em; text-transform: uppercase; color: #a9bfb1; }
+  .desa p { margin-top: 1.1rem; max-width: 34ch; }
+  .wa { display: grid; place-items: center; width: 2.9rem; height: 2.9rem; margin-top: 1.1rem; border: 1px solid rgb(255 255 255 / .25); border-radius: 12px; color: #fff; font-size: 1.15rem; transition: background-color .18s, border-color .18s; }
   nav { display: grid; align-content: start; justify-items: start; }
-  nav a { color: #fff; text-decoration: none; padding: .35rem 0; background: linear-gradient(var(--kuning), var(--kuning)) 0 calc(100% - .3rem) / 0 2px no-repeat; transition: background-size .25s var(--halus); overflow-wrap: anywhere; }
-  @media (hover: hover) { nav a:hover { background-size: 100% 2px; } }
-  .bawah { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .2rem 2rem; padding-block: 1.1rem 1.4rem; font-size: .9rem; border-top: 1px solid rgb(255 255 255 / .14); }
+  nav a, .kontak a { color: inherit; text-decoration: none; transition: color .18s; } nav a { padding: .3rem 0; }
+  @media (hover: hover) { nav a:hover, .kontak a:hover { color: #fff; } .wa:hover { background: #1fa855; border-color: #1fa855; } }
+  .kontak > a { display: flex; gap: .7rem; padding: .3rem 0; } .kontak span { min-width: 0; overflow-wrap: anywhere; white-space: pre-line; } .kontak :global(.ikon) { margin-top: .2em; color: var(--kuning); }
+  .bawah { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .2rem 2rem; padding-block: 1.1rem 1.4rem; font-size: .88rem; } .bawah b { color: #fff; font-weight: 650; }
+  .bawah { position: relative; } .bawah::before { content: ''; position: absolute; top: 0; left: -50vw; right: -50vw; height: 1px; background: rgb(255 255 255 / .14); }
+  @media (min-width: 40rem) { .susun { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 64rem) { .susun { grid-template-columns: 1.5fr 1.05fr .95fr 1.4fr; } }
 </style>

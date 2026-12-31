@@ -1,0 +1,7 @@
+---
+import Pemerintahan from '../../tampilan/Pemerintahan.astro';
+import { muat } from '../../lib/situs';
+const d = await muat(Astro.locals);
+if (!d) return Astro.rewrite('/cadangan/');
+---
+<Pemerintahan inti={d.inti} />

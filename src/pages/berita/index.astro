@@ -1,4 +1,9 @@
 ---
-import DaftarBerita from '../../components/DaftarBerita.astro';
+import DaftarBerita from '../../tampilan/DaftarBerita.astro';
+import { ambilAgenda, ambilBerita } from '../../lib/basisdata';
+import { BERITA_PER_HALAMAN as per, jadiAgenda, jadiBerita, muat } from '../../lib/situs';
+const d = await muat(Astro.locals, () => Promise.all([ambilBerita(per), ambilAgenda()]));
+if (!d) return Astro.rewrite('/cadangan/');
+const [berita, agenda] = d.lain;
 ---
-<DaftarBerita n={1} />
+<DaftarBerita n={1} jumlahHalaman={Math.ceil(berita.jumlah / per)} isi={berita.baris.map(jadiBerita)} agenda={agenda.map(jadiAgenda)} />

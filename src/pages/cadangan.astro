@@ -1,0 +1,8 @@
+---
+// Ditampilkan kalau database tidak bisa dihubungi. Tidak bergantung pada data apa pun.
+import Gangguan from '../tampilan/Gangguan.astro';
+Astro.response.status = 503;
+Astro.response.headers.set('Retry-After', '120');
+Astro.response.headers.set('Cache-Control', 'no-store');
+---
+<Gangguan />

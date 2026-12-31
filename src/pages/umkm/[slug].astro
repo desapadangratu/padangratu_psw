@@ -1,34 +1,9 @@
 ---
-import Dasar from '../../layouts/Dasar.astro';
-import Foto from '../../components/Foto.astro';
-import { foto, nomorWa, paragraf, ringkas, tautanWa, umkm, type Umkm } from '../../lib/konten';
-export const getStaticPaths = () => umkm.map((u) => ({ params: { slug: u.slug }, props: { u } }));
-const { u } = Astro.props as { u: Umkm };
+import DetailUmkm from '../../tampilan/DetailUmkm.astro';
+import { muat } from '../../lib/situs';
+const d = await muat(Astro.locals);
+if (!d) return Astro.rewrite('/cadangan/');
+const u = d.inti.umkm.find((x) => x.slug === Astro.params.slug);
+if (!u) return Astro.rewrite('/404/');
 ---
-<Dasar judul={u.nama} deskripsi={ringkas(u.deskripsi, 150) || u.nama} gambar={foto(u.foto[0])?.src} tanpaIndeks={u.contoh}>
-  <div class="isi bungkus">
-    <a class="balik" href="/umkm/">← Semua produk</a>
-    <article>
-      <div class="gambar">{(u.foto.length ? u.foto : ['']).map((f, i) => <Foto nama={f} alt={`Foto ${u.nama}${i ? ' ' + (i + 1) : ''}`} sizes="(min-width: 56rem) 36rem, 100vw" utama={i === 0} />)}</div>
-      <div class="teks">
-        <p class="kat">{u.kategori}</p>
-        <h1>{u.nama}</h1>
-        <p class="harga">{u.harga || 'Tanya harga ke penjual'}</p>
-        {paragraf(u.deskripsi).map((p) => <p>{p}</p>)}
-        {u.pemilik && <p>Dibuat dan dijual oleh <b>{u.pemilik}</b>.</p>}
-        {nomorWa(u.wa) ? <a class="tombol" href={tautanWa(u.wa, `Halo, saya melihat ${u.nama} di situs Desa Padang Ratu. Apakah masih tersedia?`)} target="_blank" rel="noopener">Pesan lewat WhatsApp</a>
-          : <a class="tombol" href="/kontak/">Tanya lewat kantor desa</a>}
-      </div>
-    </article>
-  </div>
-</Dasar>
-<style>
-  .bungkus { padding-block: 1.75rem clamp(3rem, 7vw, 5rem); }
-  .balik { display: inline-block; padding: .4rem 0; margin-bottom: 1rem; font-weight: 600; text-decoration: none; }
-  article { display: grid; gap: 2rem 3.5rem; align-items: start; }
-  .gambar { display: grid; gap: 1rem; } .gambar :global(.foto) { aspect-ratio: 4 / 3; border-radius: var(--sudut); }
-  .teks { display: grid; gap: 1rem; justify-items: start; }
-  h1 { font-size: clamp(2rem, 1.5rem + 2vw, 3rem); }
-  .kat { color: var(--kopi); font-weight: 600; } .harga { font-size: 1.4rem; font-weight: 750; color: var(--daun); }
-  @media (min-width: 56rem) { article { grid-template-columns: 1.15fr 1fr; } .teks { position: sticky; top: 6.5rem; } }
-</style>
+<DetailUmkm u={u} />

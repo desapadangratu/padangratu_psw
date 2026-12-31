@@ -1,0 +1,34 @@
+---
+import Foto from './Foto.astro';
+import { alamatFoto, type Album } from '../lib/situs';
+import type { Ubin } from '../lib/mozaik';
+const { a, bentuk } = Astro.props as { a: Album; bentuk: Ubin };
+const foto = a.foto.map((f) => alamatFoto(f)?.src).filter(Boolean);
+---
+<li data-ubin={bentuk} data-kategori={a.kategori || 'Lainnya'} data-muncul>
+  <a href={`/galeri/${a.slug}/`} data-album={JSON.stringify(foto)} data-judul={a.judul}>
+    <Foto nama={a.foto[0]} alt="" sizes={bentuk === 'biasa' || bentuk === 'tinggi' ? '(min-width: 56rem) 18rem, 50vw' : '(min-width: 56rem) 36rem, 100vw'} />
+    <span class="tirai">
+      {a.kategori && <small>{a.kategori}</small>}
+      <b>{a.judul}</b>
+      <i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" /></svg></i>
+    </span>
+  </a>
+</li>
+<style>
+  li { position: relative; min-width: 0; border-radius: 18px; overflow: hidden; } li[hidden] { display: none; }
+  [data-ubin='lebar'] { grid-column: span 2; } [data-ubin='tinggi'] { grid-row: span 2; } [data-ubin='besar'] { grid-column: span 2; grid-row: span 2; } [data-ubin='panjang'] { grid-column: 1 / -1; }
+  a { display: block; height: 100%; color: #fff; text-decoration: none; } a:focus-visible { outline-offset: -4px; border-radius: 18px; }
+  a :global(.foto) { height: 100%; } a :global(.foto img) { transition: transform .5s var(--halus); }
+  .tirai { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: end; padding: clamp(.8rem, 1.6vw, 1.3rem); background: linear-gradient(to top, rgb(10 32 21 / .88), rgb(10 32 21 / .15) 62%, transparent); }
+  small { color: var(--kuning); font-size: .74rem; font-weight: 750; line-height: 1.4; letter-spacing: .09em; text-transform: uppercase; }
+  b { margin-top: .3rem; font-size: 1.02rem; line-height: 1.3; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  i { display: none; }
+  svg { width: 1.2rem; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  /* Laptop: fotonya bersih, keterangannya muncul saat ditunjuk. Layar sentuh: keterangan selalu tampil. */
+  @media (hover: hover) {
+    .tirai { padding-right: 4.6rem; background: rgb(13 44 29 / .74); opacity: 0; transition: opacity .25s; }
+    a:is(:hover, :focus-visible) .tirai { opacity: 1; } a:hover :global(.foto img) { transform: scale(1.05); }
+    i { position: absolute; right: 1.1rem; bottom: 1.1rem; display: grid; place-items: center; width: 2.9rem; height: 2.9rem; border: 1px solid rgb(255 255 255 / .55); border-radius: 50%; background: rgb(255 255 255 / .14); }
+  }
+</style>

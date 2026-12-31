@@ -1,0 +1,370 @@
+[
+ {
+  "id": "00000000-0000-4000-8000-000000000101",
+  "jenis": "slide",
+  "slug": "desa-padang-ratu",
+  "urutan": 1,
+  "tanggal": null,
+  "data": {
+   "judul": "Desa Padang Ratu",
+   "teks": "Desa agraris di perbukitan Gedong Tataan, Kabupaten Pesawaran, Lampung.",
+   "foto": [
+    "bawaan:sawah"
+   ],
+   "tautan": "/profil/",
+   "ajakan": "Kenali desa"
+  }
+ },
+ {
+  "id": "00000000-0000-4000-8000-000000000102",
+  "jenis": "slide",
+  "slug": "kakao",
+  "urutan": 2,
+  "tanggal": null,
+  "data": {
+   "judul": "Kakao dari kebun warga",
+   "teks": "Salah satu hasil utama desa, bersama padi, karet, dan palawija.",
+   "foto": [
+    "bawaan:kakao"
+   ],
+   "tautan": "/#potensi",
+   "ajakan": "Lihat potensi"
+  }
+ },
+ {
+  "id": "00000000-0000-4000-8000-000000000103",
+  "jenis": "slide",
+  "slug": "produk-warga",
+  "urutan": 3,
+  "tanggal": null,
+  "data": {
+   "judul": "Produk warga Padang Ratu",
+   "teks": "Temukan usaha warga dan hubungi penjualnya langsung.",
+   "foto": [
+    "bawaan:kopi"
+   ],
+   "tautan": "/umkm/",
+   "ajakan": "Buka katalog"
+  }
+ },
+ {
+  "id": "00000000-0000-4000-8000-000000000201",
+  "jenis": "potensi",
+  "slug": "potensi-1",
+  "urutan": 1,
+  "tanggal": null,
+  "data": {
+   "judul": "Kakao",
+   "teks": "Salah satu hasil kebun utama warga. Pengolahan bubuk cokelat dan pemanfaatan kulit buahnya direncanakan bersama KKN 2027.",
+   "foto": [
+    "bawaan:biji-kakao"
+   ]
+  }
+ },
+ {
+  "id": "00000000-0000-4000-8000-000000000202",
+  "jenis": "potensi",
+  "slug": "potensi-2",
+  "urutan": 2,
+  "tanggal": null,
+  "data": {
+   "judul": "Kopi",
+   "teks": "Kopi juga tumbuh di kebun warga, berdampingan dengan tanaman perkebunan lain.",
+   "foto": [
+    "bawaan:kopi-jemur"
+   ]
+  }
+ },
+ {
+  "id": "00000000-0000-4000-8000-000000000203",
+  "jenis": "potensi",
+  "slug": "potensi-3",
+  "urutan": 3,
+  "tanggal": null,
+  "data": {
+   "judul": "Padi dan palawija",
+   "teks": "Persawahan membentang di tengah desa. Lima kelompok tani bergabung dalam Gapoktan Subur.",
+   "foto": []
+  }
+ },
+ {
+  "id": "00000000-0000-4000-8000-000000000204",
+  "jenis": "potensi",
+  "slug": "potensi-4",
+  "urutan": 4,
+  "tanggal": null,
+  "data": {
+   "judul": "Hutan yang dikelola bersama",
+   "teks": "Warga mengelola kawasan Tahura Wan Abdul Rachman lewat gabungan kelompok pelestari hutan Wana Karya.",
+   "foto": []
+  }
+ },
+ {
+  "id": "00000000-0000-4000-8000-000000000205",
+  "jenis": "potensi",
+  "slug": "potensi-5",
+  "urutan": 5,
+  "tanggal": null,
+  "data": {
+   "judul": "Seni dan budaya",
+   "teks": "Satu grup hadrah, empat grup mawalan, dan satu grup kuda kepang.",
+   "foto": []
+  }
+ },
+ {
+  "id": "00000000-0000-4000-8000-000000000301",
+  "jenis": "profil",
+  "slug": "profil",
+  "urutan": 0,
+  "tanggal": null,
+  "data": {
+   "pembuka_judul": "Dua adat Lampung, satu desa",
+   "pembuka_teks": "Padang Ratu ditinggali masyarakat Lampung Pepadun dan Lampung Saibatin, lalu tumbuh bersama warga Sunda, Jawa, dan suku lain. Sebagian besar warganya bertani dan berkebun.",
+   "letak": "2 km dari pusat Kabupaten Pesawaran dan 35 km dari pusat Provinsi Lampung.",
+   "sejarah": "Menurut penuturan masyarakat, warga Lampung Pubian (Pepadun) dari Lampung Tengah sudah menetap di Padang Ratu sejak 1663.\n\nSekitar 1883, letusan Krakatau dan tsunami mendorong warga Lampung Pesisir (Saibatin) dari Putih Doh, Cukuh Balak, Tanggamus, pindah ke desa ini.\n\nSeiring waktu, pernikahan dan perpindahan penduduk mempertemukan banyak suku. Kini 45% warga bersuku Lampung, 35% Jawa, 18% Sunda, dan 2% suku lain. Semuanya hidup di bawah semboyan Sang Bumi Ruwa Jurai.",
+   "batas": [
+    [
+     "Utara",
+     "Desa Sidodadi"
+    ],
+    [
+     "Timur",
+     "Desa Pampangan, Way Layap, dan Cipadang"
+    ],
+    [
+     "Selatan",
+     "Kebun karet PTPN 7"
+    ],
+    [
+     "Barat",
+     "Desa Padang Manis, Banjar Negeri, dan Sidodadi"
+    ]
+   ],
+   "jarak": [
+    [
+     "Pusat kabupaten",
+     "2 km"
+    ],
+    [
+     "Pusat kecamatan",
+     "6 km"
+    ],
+    [
+     "Pusat provinsi",
+     "35 km"
+    ],
+    [
+     "Ketinggian",
+     "144 mdpl"
+    ]
+   ],
+   "fasilitas": [
+    [
+     "TK/PAUD",
+     "2"
+    ],
+    [
+     "SD",
+     "2"
+    ],
+    [
+     "Posyandu",
+     "4"
+    ],
+    [
+     "Polindes",
+     "1"
+    ],
+    [
+     "Masjid jami'",
+     "4"
+    ],
+    [
+     "Musala",
+     "1"
+    ],
+    [
+     "TPA",
+     "2"
+    ]
+   ],
+   "penduduk": {
+    "total": 1989,
+    "laki": 1011,
+    "perempuan": 978,
+    "kk": 612,
+    "per": "Januari 2025"
+   },
+   "dusun": [
+    {
+     "nama": "Padang Ratu Induk",
+     "jiwa": 653,
+     "kk": 199
+    },
+    {
+     "nama": "Pagar Banyu",
+     "jiwa": 537,
+     "kk": 167
+    },
+    {
+     "nama": "Padang Terang",
+     "jiwa": 428,
+     "kk": 132
+    },
+    {
+     "nama": "Tanjung Ladan",
+     "jiwa": 371,
+     "kk": 114
+    }
+   ]
+  }
+ },
+ {
+  "id": "00000000-0000-4000-8000-000000000302",
+  "jenis": "pemerintah",
+  "slug": "pemerintah",
+  "urutan": 0,
+  "tanggal": null,
+  "data": {
+   "perangkat": [
+    [
+     "Sukri",
+     "Kepala Desa"
+    ],
+    [
+     "Yandori",
+     "Sekretaris Desa"
+    ],
+    [
+     "Suhaidi",
+     "Kaur Keuangan"
+    ],
+    [
+     "Yeti Novita Sari",
+     "Kaur TU dan Umum"
+    ],
+    [
+     "Ulil Absor",
+     "Kaur Perencanaan"
+    ],
+    [
+     "Nika Arlinda",
+     "Kasi Pemerintahan"
+    ],
+    [
+     "Ahmad Nayasi",
+     "Kasi Kesra"
+    ],
+    [
+     "Devin Surya Nugraha",
+     "Kasi Pelayanan"
+    ]
+   ],
+   "kadus": [
+    [
+     "Padang Ratu Induk",
+     ""
+    ],
+    [
+     "Pagar Banyu",
+     "Darmawan"
+    ],
+    [
+     "Padang Terang",
+     "Agus Setiawan"
+    ],
+    [
+     "Tanjung Ladan",
+     ""
+    ]
+   ],
+   "bpd": [
+    [
+     "Nuh Efendi",
+     "Ketua"
+    ],
+    [
+     "Rismala Dewi",
+     "Wakil"
+    ],
+    [
+     "Sisyono",
+     "Sekretaris"
+    ],
+    [
+     "Zaimmil Muttaqin",
+     "Anggota"
+    ],
+    [
+     "Diana Yulisa",
+     "Anggota"
+    ],
+    [
+     "Fakhrurizal",
+     "Anggota"
+    ],
+    [
+     "Ervina",
+     "Anggota"
+    ]
+   ],
+   "kades": [
+    [
+     "M. Abdul Rahman Saleh",
+     "Tahun belum tercatat"
+    ],
+    [
+     "Mariyun",
+     "Tahun belum tercatat"
+    ],
+    [
+     "Menang",
+     "1945–1949"
+    ],
+    [
+     "M. Nur",
+     "1950–1967"
+    ],
+    [
+     "A. Kadir Roni",
+     "1967–1986"
+    ],
+    [
+     "M. Syatir",
+     "1988–2006"
+    ],
+    [
+     "Iwan Syamsuria",
+     "2007–2013"
+    ],
+    [
+     "Sukri",
+     "2013–2019"
+    ],
+    [
+     "Azra Aria Faza, S.E. (penjabat)",
+     "2019–2020"
+    ],
+    [
+     "Sukri",
+     "2020–sekarang"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "00000000-0000-4000-8000-000000000303",
+  "jenis": "kontak",
+  "slug": "kontak",
+  "urutan": 0,
+  "tanggal": null,
+  "data": {
+   "alamat": "",
+   "telepon": "",
+   "whatsapp": "",
+   "email": "",
+   "jam": "",
+   "maps": ""
+  }
+ }
+]

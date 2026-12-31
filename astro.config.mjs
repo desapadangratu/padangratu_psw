@@ -1,8 +1,10 @@
+import cloudflare from '@astrojs/cloudflare';
 import { defineConfig } from 'astro/config';
 
 export default defineConfig({
-  site: 'https://padangratu-psw.desa.id',
-  output: 'static',
+  output: 'server',
+  adapter: cloudflare({ imageService: 'passthrough' }),
+  session: false,
   trailingSlash: 'always',
   compressHTML: true,
   // Halaman tujuan diunduh lebih dulu saat tautannya terlihat atau disorot.

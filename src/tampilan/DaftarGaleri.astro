@@ -1,0 +1,42 @@
+---
+import Dasar from '../layouts/Dasar.astro';
+import KepalaHalaman from '../components/KepalaHalaman.astro';
+import KartuAlbum from '../components/KartuAlbum.astro';
+import FotoBesar from '../components/FotoBesar.astro';
+import { bentukUbin } from '../lib/mozaik';
+import type { Album } from '../lib/situs';
+interface Props { n: number; jumlahHalaman: number; isi: Album[] }
+const { n, jumlahHalaman, isi } = Astro.props;
+const alamat = (i: number) => (i === 1 ? '/galeri/' : `/galeri/halaman/${i}/`);
+const kategori = [...new Set(isi.map((a) => a.kategori || 'Lainnya'))].sort((a, b) => Number(a === 'Lainnya') - Number(b === 'Lainnya') || a.localeCompare(b, 'id'));
+const bentuk = bentukUbin(isi.length);
+---
+<Dasar judul={n > 1 ? `Galeri desa, halaman ${n}` : 'Galeri desa'} deskripsi="Album foto kegiatan dan suasana Desa Padang Ratu." gambar={isi[0]?.foto[0] ?? 'bawaan:kopi-jemur'}>
+  <KepalaHalaman label="Dokumentasi" judul="Galeri Desa" teks="Album foto kegiatan dan suasana desa." foto="bawaan:kopi-jemur" />
+  <section class="bagian isi">
+    {kategori.length > 1 && (
+      <div class="saring" data-saring hidden role="group" aria-label="Saring menurut kategori">
+        <button type="button" value="" aria-pressed="true">Semua</button>
+        {kategori.map((k) => <button type="button" value={k} aria-pressed="false">{k}</button>)}
+      </div>
+    )}
+    {isi.length ? <ul class="mozaik">{isi.map((a, i) => <KartuAlbum a={a} bentuk={bentuk[i]} />)}</ul>
+      : <div class="kosong"><h3>Belum ada album</h3><p>Foto kegiatan desa akan tampil di sini setelah diterbitkan.</p></div>}
+    {jumlahHalaman > 1 && (
+      <nav aria-label="Halaman galeri">
+        {n > 1 && <a class="tombol garis" href={alamat(n - 1)}>Lebih baru</a>}
+        <span>Halaman {n} dari {jumlahHalaman}</span>
+        {n < jumlahHalaman && <a class="tombol garis" href={alamat(n + 1)}>Lebih lama</a>}
+      </nav>
+    )}
+  </section>
+  <FotoBesar label="Foto galeri" />
+</Dasar>
+<style>
+  .mozaik { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: clamp(9.5rem, 44vw, 16rem); grid-auto-flow: dense; gap: clamp(.7rem, 1.4vw, 1.1rem); }
+  @media (min-width: 56rem) { .mozaik { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 15.5rem; } }
+  .saring { display: flex; flex-wrap: wrap; justify-content: center; gap: .55rem; margin-bottom: 2.25rem; } .saring[hidden] { display: none; }
+  .saring button { min-height: 2.75rem; padding: .4rem 1.25rem; border: 1px solid var(--garis); border-radius: 99px; background: var(--putih); color: var(--redup); font: inherit; font-size: .95rem; font-weight: 650; cursor: pointer; transition: background-color .18s, border-color .18s; }
+  .saring button[aria-pressed='true'] { background: var(--daun); border-color: var(--daun); color: #fff; }
+  @media (hover: hover) { .saring button:hover { border-color: var(--daun); } }
+  nav { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 1rem 1.5rem; margin-top: 2.5rem; }</style>

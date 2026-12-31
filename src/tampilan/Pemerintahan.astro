@@ -1,0 +1,32 @@
+---
+import Dasar from '../layouts/Dasar.astro';
+import KepalaHalaman from '../components/KepalaHalaman.astro';
+import KartuOrang from '../components/KartuOrang.astro';
+import type { Inti } from '../lib/situs';
+const { inti } = Astro.props as { inti: Inti };
+const g = inti.pemerintah;
+const kepala = g.perangkat.filter(([, j]) => /^(pj\.?\s+)?kepala desa$/i.test(j)), lain = g.perangkat.filter((x) => !kepala.includes(x));
+---
+<Dasar judul="Pemerintah Desa" deskripsi="Kepala desa, perangkat desa, dan Badan Permusyawaratan Desa (BPD) Padang Ratu, Gedong Tataan, Pesawaran." gambar="bawaan:padi">
+  <KepalaHalaman judul="Pemerintah Desa" label="Pemerintahan desa" jejak={[['Profil', '/profil/']]} teks="Kepala desa dan perangkat yang melayani warga Padang Ratu." foto="bawaan:padi" posisi="center 60%" />
+  <section class="bagian isi">
+    {kepala.length > 0 && <div class="kelompok"><p class="label">Pimpinan</p><h2>Kepala Desa</h2><ul>{kepala.map(([n, j, f]) => <KartuOrang nama={n} jabatan={j} foto={f} utama />)}</ul></div>}
+    <div class="kelompok"><p class="label">Yang melayani</p><h2>Perangkat Desa</h2>
+      {lain.length ? <ul class="orang-orang">{lain.map(([n, j, f]) => <KartuOrang nama={n} jabatan={j} foto={f} />)}</ul> : <p class="belum">Data perangkat desa belum diisi.</p>}</div>
+    {g.bpd.length > 0 && <div class="kelompok"><p class="label">Wakil warga</p><h2>Badan Permusyawaratan Desa</h2><ul class="orang-orang">{g.bpd.map(([n, j, f]) => <KartuOrang nama={n} jabatan={j} foto={f} />)}</ul></div>}
+  </section>
+  {g.kades.length > 0 && (
+    <section class="bagian krem-tua"><div class="isi dua">
+      <div><p class="label">Riwayat</p><h2>Kepala desa dari masa ke masa</h2></div>
+      <ol class="masa">{g.kades.map(([n, t]) => <li><b>{n}</b><span>{t}</span></li>)}</ol>
+    </div></section>
+  )}
+</Dasar>
+<style>
+  ul { margin-top: 1.6rem; } .kelompok + .kelompok { margin-top: clamp(2.75rem, 6vw, 4.5rem); }
+  .orang-orang { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(calc(50% - .5rem), 13.5rem), 1fr)); gap: clamp(.9rem, 2vw, 1.4rem); }
+  .belum { margin-top: 1rem; color: var(--redup); }
+  .dua { display: grid; gap: 1.5rem 4rem; align-items: start; }
+  .masa { border-top: 1px solid #d8ccb5; font-size: 1.05rem; } .masa li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1.5rem; padding: .7rem 0; border-bottom: 1px solid #d8ccb5; } .masa span { color: var(--redup); font-variant-numeric: tabular-nums; }
+  @media (min-width: 56rem) { .dua { grid-template-columns: 1fr 1.7fr; } }
+</style>

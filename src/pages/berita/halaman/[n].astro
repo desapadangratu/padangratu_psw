@@ -1,6 +1,16 @@
 ---
-import DaftarBerita from '../../../components/DaftarBerita.astro';
-import { jumlahHalaman } from '../../../lib/konten';
-export const getStaticPaths = () => Array.from({ length: jumlahHalaman - 1 }, (_, i) => ({ params: { n: String(i + 2) } }));
+import DaftarBerita from '../../../tampilan/DaftarBerita.astro';
+import { ambilBerita } from '../../../lib/basisdata';
+import { BERITA_PER_HALAMAN as per, jadiBerita, muat } from '../../../lib/situs';
+const n = /^[1-9]\d{0,3}$/.test(Astro.params.n ?? '') ? Number(Astro.params.n) : 0;
+if (n === 1) return Astro.redirect('/berita/', 301);
+if (!n) return Astro.rewrite('/404/');
+// Halaman di luar jangkauan dijawab Supabase dengan galat 416, jadi jumlahnya dicek lebih dulu
+const d = await muat(Astro.locals, async () => {
+  const awal = await ambilBerita(per);
+  return { jumlahHalaman: Math.ceil(awal.jumlah / per), isi: (n - 1) * per < awal.jumlah ? (await ambilBerita(per, (n - 1) * per)).baris : null };
+});
+if (!d) return Astro.rewrite('/cadangan/');
+if (!d.lain.isi) return Astro.rewrite('/404/');
 ---
-<DaftarBerita n={Number(Astro.params.n)} />
+<DaftarBerita n={n} jumlahHalaman={d.lain.jumlahHalaman} isi={d.lain.isi.map(jadiBerita)} />

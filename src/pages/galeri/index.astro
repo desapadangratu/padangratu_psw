@@ -1,0 +1,8 @@
+---
+import DaftarGaleri from '../../tampilan/DaftarGaleri.astro';
+import { ambilGaleri } from '../../lib/basisdata';
+import { ALBUM_PER_HALAMAN as per, jadiAlbum, muat } from '../../lib/situs';
+const d = await muat(Astro.locals, () => ambilGaleri(per));
+if (!d) return Astro.rewrite('/cadangan/');
+---
+<DaftarGaleri n={1} jumlahHalaman={Math.ceil(d.lain.jumlah / per)} isi={d.lain.baris.map(jadiAlbum)} />
