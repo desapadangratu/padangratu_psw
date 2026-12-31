@@ -1,120 +1,299 @@
-# Situs Desa Padang Ratu
+# Website Desa Padang Ratu
+
+**Situs profil Desa Padang Ratu, Kecamatan Gedong Tataan, Kabupaten Pesawaran, Lampung**
+
+KKN Reguler Universitas Lampung 2027
+
+Warga bisa membaca kabar, jadwal kegiatan, profil desa, potensi, dan produk UMKM. Admin desa mengisi semuanya dari HP lewat halaman `/kelola-desa/`, tanpa menyentuh kode.
+
+![Beranda situs Desa Padang Ratu](docs/screenshots/01_beranda.jpg)
+
+---
+
+## Daftar Isi
+
+1. [Fitur](#fitur)
+2. [Teknologi](#teknologi)
+3. [Cara Kerja](#cara-kerja)
+4. [Database](#database)
+5. [Keamanan](#keamanan)
+6. [Struktur Folder](#struktur-folder)
+7. [Menjalankan di Komputer](#menjalankan-di-komputer)
+8. [Memasang ke Internet](#memasang-ke-internet)
+9. [Panduan Admin](#panduan-admin)
+10. [Screenshot](#screenshot)
+11. [Pengaturan](#pengaturan)
+12. [Sumber Data dan Foto](#sumber-data-dan-foto)
+
+---
+
+## Fitur
+
+### Pengunjung
+- Beranda dengan slide, ringkasan profil, potensi desa, dan peta bertahap dari kabupaten sampai empat dusun
+- Profil desa: sejarah, wilayah, fasilitas, dan penduduk
+- Pemerintah desa: perangkat, kepala dusun, BPD, dan kepala desa dari masa ke masa
+- Kegiatan: berita dan jadwal mendatang. Jadwal yang sudah lewat hilang sendiri
+- UMKM: katalog produk dengan saringan kategori dan nomor WhatsApp penjual
+- Galeri: album foto bersusun mozaik dengan saringan kategori
+- Kontak: alamat, jam pelayanan, dan peta kantor desa
+
+### Admin
+- Masuk dengan email, kata sandi, dan kode 6 angka dari aplikasi authenticator
+- Tulis, simpan sebagai draf, pratinjau, tayangkan, turunkan, dan hapus
+- Tanggal kegiatan bisa "hari ini" atau tanggal yang sudah lewat
+- Foto dikecilkan dan data lokasinya dibuang otomatis sebelum diunggah
+- Unduh dan pulihkan cadangan dalam satu berkas ZIP
+
+### Umum
+- Tampilan menyesuaikan HP dan laptop
+- Peta situs (`sitemap.xml`) dibuat otomatis. Google baru diizinkan mengindeks setelah `SITUS_RESMI` diisi `'ya'`
+
+---
+
+## Teknologi
+
+| Bagian | Teknologi |
+|--------|-----------|
+| Halaman | Astro 7, dibuat di server saat dibuka (SSR) |
+| Hosting | Cloudflare Workers |
+| Database, login, foto | Supabase (PostgreSQL, Auth, Storage) |
+| Tampilan | CSS dan TypeScript biasa, tanpa framework |
+| Huruf | Plus Jakarta Sans, Cormorant Garamond (disimpan di situs sendiri) |
+| CAPTCHA | Cloudflare Turnstile |
+
+Situs ini dirancang untuk paket gratis Cloudflare dan Supabase.
+
+---
+
+## Cara Kerja
+
+```mermaid
+flowchart LR
+  A["Admin desa (HP)"] -->|"/kelola-desa"| S[("Supabase<br/>data, login, foto")]
+  S -->|"isi yang tayang"| C["Cloudflare Workers<br/>membuat halaman"]
+  C --> W["Warga"]
+```
+
+Perubahan yang ditayangkan terlihat paling lama 30 detik kemudian. Situs tidak perlu dibangun ulang.
+
+**Alur isi:**
+
+```mermaid
+stateDiagram-v2
+  direction LR
+  state "Draf" as D
+  state "Tayang" as T
+  state "Diturunkan" as U
+  [*] --> D: Simpan draf
+  D --> T: Tayangkan
+  T --> U: Turunkan
+  U --> T: Tayangkan lagi
+  U --> [*]: Hapus permanen
+```
+
+---
+
+## Database
+
+```mermaid
+erDiagram
+  USERS ||--o| ADMINS : "terdaftar sebagai"
+  USERS |o--o{ KONTEN : "terakhir mengubah"
+  KONTEN ||--o| TAYANG : "disalin saat tayang"
+  USERS {
+    uuid id PK
+    text email
+  }
+  ADMINS {
+    uuid user_id PK, FK
+    text nama
+    timestamptz dibuat
+  }
+  KONTEN {
+    uuid id PK
+    text jenis
+    text slug
+    jsonb data
+    text status
+    int urutan
+    date tanggal_kunci
+    timestamptz dibuat
+    timestamptz diubah
+    uuid diubah_oleh FK
+  }
+  TAYANG {
+    uuid id PK, FK
+    text jenis
+    text slug
+    int urutan
+    date tanggal
+    jsonb data
+    text_array foto
+    text ringkas
+    timestamptz diubah
+  }
+```
+
+| Tabel | Fungsi |
+|-------|--------|
+| `auth.users` | Akun login, dikelola Supabase |
+| `admins` | Daftar akun yang berhak mengubah isi. Hanya bisa ditambah lewat dasbor Supabase |
+| `konten` | Meja kerja admin: draf, isi yang diturunkan, dan perubahan yang belum tayang |
+| `tayang` | Salinan yang dilihat pengunjung. Hanya tabel ini yang bisa dibaca umum |
+
+Kolom `jenis` berisi salah satu dari: `berita`, `agenda`, `galeri`, `umkm`, `slide`, `potensi`, `profil`, `pemerintah`, `kontak`. Foto disimpan di bucket tertutup bernama `foto`.
+
+Skema lengkap: [`supabase/1-skema.sql`](supabase/1-skema.sql)
+
+---
+
+## Keamanan
+
+| Siapa | Bisa apa |
+|-------|----------|
+| Pengunjung | Membaca isi yang sedang tayang dan fotonya |
+| Akun yang masuk tanpa kode authenticator | Sama dengan pengunjung |
+| Akun yang tidak terdaftar di `admins` | Sama dengan pengunjung |
+| Admin terdaftar dengan kode authenticator | Mengubah, menayangkan, menurunkan, menghapus |
+
+- Aturan ini dijaga di database dengan Row Level Security, bukan hanya di tampilan.
+- Sesi admin berakhir setelah 15 menit diam, paling lama 8 jam.
+- Content Security Policy membatasi asal skrip dan koneksi di setiap halaman.
+- Kunci `service_role` tidak dipakai situs ini dan tidak boleh ada di repositori.
+- Aturan di atas diperiksa dengan `uji/uji-keamanan.mjs`. Cara menjalankannya ada di [panduan pemasangan](docs/PEMASANGAN.md#menguji-aturan-keamanan).
+
+---
+
+## Struktur Folder
 
 ```
-Admin (HP) > /kelola-desa > Supabase (data, login, foto) > halaman dibuat saat dibuka (Cloudflare) > warga
+padangratu_psw/
+├── docs/
+│   ├── PEMASANGAN.md        Pemasangan dan perawatan
+│   └── screenshots/
+├── public/                  Logo, ikon, dan foto bawaan
+├── src/
+│   ├── components/          Navbar, footer, kartu, peta, slide
+│   ├── data/                Isi awal dan bentuk peta
+│   ├── kelola/              Halaman admin: login, formulir, foto, cadangan
+│   ├── layouts/             Kerangka halaman
+│   ├── lib/                 Pembaca database, pengaturan, menu, mozaik
+│   ├── pages/               Alamat halaman
+│   ├── scripts/             Animasi peta, slide, galeri
+│   ├── styles/              Warna dan gaya
+│   ├── tampilan/            Isi setiap halaman publik
+│   ├── middleware.ts        Header keamanan
+│   └── worker.ts            Titik masuk Cloudflare
+├── supabase/                Berkas SQL, dijalankan di SQL Editor
+├── uji/                     Uji aturan keamanan
+├── cloudflare.config.ts     Pengaturan situs
+└── PANDUAN-ADMIN.md         Panduan untuk admin desa
 ```
 
-Perubahan yang ditayangkan terlihat paling lama 30 detik kemudian. Tidak perlu membangun ulang situs.
-Cara memakai halaman admin ada di `PANDUAN-ADMIN.md`.
+**Berkas SQL:**
 
-## Menjalankan di komputer
+| Berkas | Kapan dijalankan |
+|--------|------------------|
+| `1-skema.sql` | Pertama kali, dan setiap berkas ini berubah. Aman diulang |
+| `2-isi-awal.sql` | Sekali, setelah skema |
+| `3-tambah-admin.sql` | Setiap menambah admin |
+| `4-pulihkan-akun.sql` | Admin lupa kata sandi, HP hilang, atau berhenti |
+| `5-isi-contoh.sql` | Masa percobaan |
+| `6-hapus-contoh.sql` | Sebelum situs dibagikan ke warga |
+| `7-galeri-percobaan.sql` | Masa percobaan |
 
-Perlu Node.js 22.12 atau lebih baru. Buka terminal di folder ini:
+---
 
-```
+## Menjalankan di Komputer
+
+**Kebutuhan:** Node.js 22.12 atau lebih baru.
+
+```bash
+git clone https://github.com/georguess/padangratu_psw.git
+cd padangratu_psw
 npm install
 npm run dev
 ```
 
-Buka http://localhost:4321. Selama Supabase belum diisi, tampil isi awal dari `src/data/isi-awal.json` dan halaman admin belum bisa dipakai.
+Buka http://localhost:4321. Kalau `SUPABASE_URL` dan `SUPABASE_KUNCI` dikosongkan, situs memakai isi awal dari `src/data/isi-awal.json` dan halaman admin tidak bisa dipakai.
 
-## Memasang
+| Perintah | Guna |
+|----------|------|
+| `npm run dev` | Menjalankan situs di komputer |
+| `npm run build` | Membangun situs untuk dipasang |
+| `npm run preview` | Mencoba hasil build |
+| `npm run deploy` | Memasang ke Cloudflare |
 
-Pakai akun milik DESA (satu email desa) untuk Supabase, Cloudflare, dan GitHub. Nyalakan verifikasi 2 langkah di ketiganya, karena pemegang akun ini bisa mengubah segalanya.
+---
 
-### 1. Supabase
+## Memasang ke Internet
 
-1. Buat proyek di supabase.com. Region: Southeast Asia (Singapore). Simpan kata sandi database di tempat aman.
-2. SQL Editor: jalankan `supabase/1-skema.sql`, lalu `supabase/2-isi-awal.sql`. Kalau situs mau terlihat terisi selama percobaan, jalankan juga `supabase/5-isi-contoh.sql` (3 berita, 3 produk, 2 album, dan 2 jadwal contoh).
-3. Authentication > Sign In / Providers: matikan "Allow new users to sign up". Biarkan Email menyala.
-4. Authentication > Multi-Factor: pastikan TOTP (authenticator app) boleh didaftarkan dan diverifikasi.
-5. Authentication > Users > Add user: isi email dan kata sandi admin (minimal 12 karakter), centang Auto Confirm User. Satu orang satu akun.
-6. Buka `supabase/3-tambah-admin.sql`, ganti nama dan emailnya, lalu jalankan di SQL Editor. Tanpa langkah ini akun tidak bisa mengubah apa pun.
-7. Catat Project URL dan Publishable key (`sb_publishable_...`) dari Project Settings.
+1. **Supabase:** buat proyek, jalankan berkas SQL, lalu daftarkan admin.
+2. **Turnstile:** buat widget CAPTCHA di Cloudflare.
+3. **Pengaturan:** isi `cloudflare.config.ts`, lalu push ke GitHub.
+4. **Cloudflare:** hubungkan repositori. Build command `npm run build`, deploy command `npx cf deploy`.
+5. **Periksa:** masuk sebagai admin, tayangkan satu berita, lalu turunkan lagi.
 
-Nama menu Supabase bisa sedikit berbeda, karena tampilannya sering diperbarui.
+Langkah rinci, pencadangan, pemulihan akun, dan domain `.desa.id` ada di [`docs/PEMASANGAN.md`](docs/PEMASANGAN.md).
 
-### 2. Turnstile (CAPTCHA)
+---
 
-1. Cloudflare > Turnstile > Add widget. Isi hostname situs, misalnya `padangratu-psw.namaakun.workers.dev`, dan `localhost` kalau ingin mencoba di komputer.
-2. Site Key dipakai di langkah 3.
-3. Secret Key ditempel HANYA di Supabase: Authentication > Attack Protection > Enable CAPTCHA protection > Turnstile.
+## Panduan Admin
 
-### 3. Isi pengaturan
+1. Buka alamat situs ditambah `/kelola-desa/`, lalu masuk dengan email, kata sandi, dan kode authenticator.
+2. Pilih bagian yang mau diubah, misalnya **Berita**, lalu **Tambah berita**.
+3. Isi judul, tanggal, cerita, dan foto.
+4. Tekan **Pratinjau** untuk melihat hasilnya, lalu **Tayangkan**.
 
-Buka `cloudflare.config.ts` dan isi bagian `pengaturan`: `SUPABASE_URL`, `SUPABASE_KUNCI` (publishable), `TURNSTILE_KUNCI_SITUS`, dan `SITUS_ALAMAT`. Nilai-nilai ini memang boleh dilihat umum.
+Penjelasan lengkap ada di [`PANDUAN-ADMIN.md`](PANDUAN-ADMIN.md).
 
-Kunci `service_role` atau `sb_secret_...` tidak dipakai situs ini. Jangan ditaruh di kode, GitHub, atau dikirim di chat. Situs menolak berjalan kalau kunci itu tertempel.
+---
 
-### 4. Cloudflare
+## Screenshot
 
-1. Commit dan push ke GitHub.
-2. Workers & Pages > Create > hubungkan repositori. Nama Worker: `padangratu-psw`. Build command `npm run build`, deploy command `npx cf deploy`.
-3. Setelah alamat `workers.dev` muncul, cocokkan dengan `SITUS_ALAMAT` dan hostname Turnstile. Kalau berbeda, perbaiki lalu push lagi.
+Berita, jadwal, produk, dan foto pada gambar berikut adalah isi percobaan.
 
-### 5. Periksa sebelum dibagikan
+### Halaman publik
 
-- Buka `/kelola-desa/`, masuk, pindai kode QR. Ulangi untuk admin kedua.
-- Tayangkan satu berita, lihat di Beranda, lalu turunkan.
-- Di Supabase, buka Advisors > Security dan pastikan tidak ada peringatan RLS.
-- Unduh satu cadangan.
-
-Setelah semua contoh diganti atau dihapus dan desa menyetujui isinya, ubah `SITUS_RESMI` menjadi `'ya'`. Setelah itu Google boleh mengindeks. Contoh yang belum diedit bisa dihapus sekaligus dengan `supabase/6-hapus-contoh.sql`.
-
-## Cadangan
-
-Paket gratis Supabase tidak menyediakan cadangan otomatis yang bisa diunduh, jadi lakukan sendiri:
-
-- Sebulan sekali: `/kelola-desa/` > Akun dan cadangan > Unduh cadangan. Hasilnya satu ZIP berisi semua isi dan foto. Simpan di komputer kantor dan flashdisk. ZIP ini memuat draf, jangan dibagikan.
-- Memulihkan: menu yang sama > Pulihkan dari cadangan. Bisa juga ke proyek Supabase baru, setelah langkah 1 di atas selesai.
-- Akun admin tidak ikut dicadangkan. Di proyek baru, akun dibuat lagi.
-
-## Supaya Supabase tidak dijeda
-
-Proyek gratis bisa dijeda kalau sepi selama 7 hari. Cloudflare membaca database dua kali sehari (06.17 dan 18.17 WIB), diatur di `cloudflare.config.ts` bagian `triggers`. Catatannya ada di Worker > Logs, dengan tulisan "Database menjawab."
-
-Ini memperkecil risiko, bukan jaminan. Kalau tetap dijeda, pengunjung melihat halaman "Situs sedang ada gangguan". Buka dasbor Supabase lalu klik Restore/Resume. Data tidak hilang selama dipulihkan sebelum batas waktu yang tertulis di dasbor.
-
-## Lupa kata sandi, HP hilang, admin berhenti
-
-Tidak lewat email. Pemegang akun Supabase desa menjalankan bagian yang sesuai di `supabase/4-pulihkan-akun.sql`. Pastikan lewat telepon atau tatap muka bahwa yang meminta memang admin.
-
-## Aturan keamanan
-
-| Siapa | Bisa apa |
+| | |
 |---|---|
-| Pengunjung | Membaca isi yang sedang tayang dan fotonya |
-| Akun yang masuk tanpa kode authenticator | Sama dengan pengunjung |
-| Akun lain yang tidak terdaftar di `admins` | Sama dengan pengunjung |
-| Admin terdaftar + kode authenticator (aal2) | Mengubah, menayangkan, menurunkan, menghapus |
+| ![Peta dusun](docs/screenshots/02_peta_dusun.jpg) **Peta dusun** | ![Potensi desa](docs/screenshots/03_potensi.jpg) **Potensi desa** |
+| ![Profil desa](docs/screenshots/04_profil.jpg) **Profil desa** | ![Pemerintah desa](docs/screenshots/05_pemerintah_desa.jpg) **Pemerintah desa** |
+| ![Kegiatan](docs/screenshots/06_kegiatan.jpg) **Kegiatan dan berita** | ![UMKM](docs/screenshots/07_umkm.jpg) **Katalog UMKM** |
+| ![Galeri](docs/screenshots/08_galeri.jpg) **Galeri** | |
 
-Aturan ini dijaga di database (RLS), bukan hanya di tampilan. Sesi admin berakhir setelah 15 menit diam, paling lama 8 jam.
+### Tampilan HP
 
-Menguji ulang: buat proyek Supabase KHUSUS UJI tanpa CAPTCHA, jalankan `1-skema.sql`, lalu:
+| Beranda | Menu | Galeri |
+|---|---|---|
+| ![Beranda di HP](docs/screenshots/09_hp_beranda.jpg) | ![Menu di HP](docs/screenshots/10_hp_menu.jpg) | ![Galeri di HP](docs/screenshots/11_hp_galeri.jpg) |
 
-```
-UJI_URL=https://xxx.supabase.co UJI_KUNCI=sb_publishable_... UJI_SERVICE=... node uji/uji-keamanan.mjs
-```
+### Halaman admin
 
-Di Windows jalankan lewat Git Bash. Jangan pernah menjalankannya ke proyek asli, karena skrip ini membuat akun dan isi percobaan.
+| Masuk | Menu | Daftar berita | Tulis berita |
+|---|---|---|---|
+| ![Masuk](docs/screenshots/12_admin_masuk.jpg) | ![Menu admin](docs/screenshots/13_admin_menu.jpg) | ![Daftar berita](docs/screenshots/14_admin_daftar_berita.jpg) | ![Tulis berita](docs/screenshots/15_admin_tulis_berita.jpg) |
 
-## Berkas yang sering diubah
+---
 
-| Berkas | Isi |
-|---|---|
-| `cloudflare.config.ts` | Alamat Supabase, Turnstile, alamat situs, status resmi, jadwal ping |
-| `src/tampilan/` | Isi setiap halaman publik |
-| `src/kelola/` | Halaman admin |
-| `src/scripts/peta.ts` | Durasi animasi peta |
-| `src/styles/global.css` | Warna (bagian `:root`) |
+## Pengaturan
 
-## Domain .desa.id
+Semua ada di bagian `pengaturan` pada [`cloudflare.config.ts`](cloudflare.config.ts). Nilainya memang boleh dilihat umum.
 
-Diajukan lewat domain.go.id oleh pemerintah kabupaten, dengan surat kuasa dari kepala desa. Siapkan surat permohonan, dasar hukum pembentukan desa, surat penunjukan pejabat nama domain, kartu pegawai, dan surat kuasa. Standar pelayanan 2025 menyebut tahun pertama gratis. Pastikan lagi syarat terbarunya ke Diskominfo Pesawaran.
+| Nama | Isi |
+|------|-----|
+| `SUPABASE_URL` | Alamat proyek Supabase |
+| `SUPABASE_KUNCI` | Kunci publishable (`sb_publishable_...`), bukan `service_role` |
+| `TURNSTILE_KUNCI_SITUS` | Site Key Turnstile, bukan Secret Key |
+| `SITUS_ALAMAT` | Alamat situs tanpa garis miring di akhir |
+| `SITUS_RESMI` | Isi `'ya'` setelah desa menyetujui isinya |
 
-Setelah aktif: tambahkan domainnya di Cloudflare (Worker > Settings > Domains & Routes), tambahkan juga di daftar hostname Turnstile, lalu ubah `SITUS_ALAMAT` di `cloudflare.config.ts`.
+Berkas lain yang sering diubah: warna di `src/styles/global.css` (bagian `:root`), menu di `src/lib/menu.ts`, dan durasi animasi peta di `src/scripts/peta.ts`.
 
-## Sumber
+---
+
+## Sumber Data dan Foto
 
 - Data desa: Profil Desa Padang Ratu, 10 Agustus 2026.
 - Denah dusun: Peta Desa 2024, digambar ulang di Figma.
@@ -123,3 +302,7 @@ Setelah aktif: tambahkan domainnya di Cloudflare (Worker > Settings > Domains & 
 - Logo WhatsApp: Simple Icons (CC0).
 - Huruf judul di kartu kantor desa: Cormorant Garamond (SIL Open Font License 1.1).
 - Foto Unsplash (unsplash.com/photos/ID): sawah `4_0G_pobG8M`, padi `VsNWi5gNIbE`, kakao `sFCOat9rphk`, kakao-pohon `jF3zJ1EFuNM`, biji-kakao `SCbq6uKCyMY`, kopi `fF9LOC5sMOQ`, kopi-jemur `i9Hgm8Cf-20`, sangrai `YC6RVdoTtIk`.
+
+---
+
+© 2027 KKN Reguler Universitas Lampung
