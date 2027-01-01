@@ -15,7 +15,7 @@ const pengaturan = {
   // Alamat situs saat ini, tanpa garis miring di akhir
   SITUS_ALAMAT: 'https://padangratu.web.id',
   // Ubah jadi 'ya' setelah desa menyetujui isinya. Selain itu Google tidak mengindeks.
-  SITUS_RESMI: '',
+  SITUS_RESMI: 'ya',
 };
 
 export default defineConfig({
