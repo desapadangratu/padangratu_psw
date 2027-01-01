@@ -1,11 +1,11 @@
-// Animasi peta: Kabupaten > Kecamatan > Desa > segmen dusun.
+// Animasi peta: zoom out cepat dari sekitar Gedong Tataan > Kabupaten > Kecamatan > Desa > segmen dusun.
 // Ubah durasinya di sini (milidetik).
+const KELUAR_MS = 900; // lama zoom out pembuka sampai seluruh Pesawaran tampak
 const ZOOM_MS = 3000; // lama satu kali zoom
 const TAHAN_MS = 1500; // lama wilayah dan tulisannya diam sebelum lanjut
 const BALIK_MS = 3000; // setelah tombol Kabupaten/Kecamatan diklik: jeda sebelum zoom in lagi
 const MUDAR_MS = 400; // lama tulisan muncul (sama dengan transisi .besar di Peta.astro)
-const TERLIHAT = 0.92; // bagian peta yang harus tampak sebelum animasi dimulai
-const HENTI_MS = 200; // gulir dianggap berhenti setelah selama ini
+const TERLIHAT = 0.5; // bagian peta yang harus tampak sebelum animasi dimulai, tanpa menunggu gulir berhenti
 
 type Kotak = [number, number, number, number];
 type Tahap = 1 | 2 | 3 | 4; // 4 = desa yang sudah terbagi menjadi segmen dusun
@@ -24,6 +24,7 @@ for (const kartu of document.querySelectorAll<HTMLElement>('[data-peta]')) {
   let sesi = 0; // naik setiap ada perintah baru; langkah milik sesi lama berhenti sendiri
   let tahap: Tahap = 4;
   let zoomJalan = false;
+  let menunggu = false; // belum diputar: peta masih dekat di sekitar Gedong Tataan, tanpa tulisan
   let kini: Kotak = asli[2];
   let terkunci = ''; // dusun yang sedang diklik
 
@@ -65,7 +66,7 @@ for (const kartu of document.querySelectorAll<HTMLElement>('[data-peta]')) {
   };
 
   /** Zoom dari posisi saat ini. Hasil false = diambil alih perintah lain. */
-  const zoom = (t: Tahap, no: number) => new Promise<boolean>((selesai) => {
+  const zoom = (t: Tahap, no: number, lama = ZOOM_MS) => new Promise<boolean>((selesai) => {
     const asal = kini, tuju = pas(t), r = tuju[2] / asal[2];
     if (Math.abs(1 - r) < 0.002 && Math.hypot(tuju[0] - asal[0], tuju[1] - asal[1]) < tuju[2] * 0.002) { pasang(tuju); return selesai(true); }
     zoomJalan = true;
@@ -73,9 +74,10 @@ for (const kartu of document.querySelectorAll<HTMLElement>('[data-peta]')) {
     const langkah = (waktu: number) => {
       if (no !== sesi) return selesai(false);
       mulai ||= waktu;
-      const p = Math.min(1, (waktu - mulai) / ZOOM_MS);
+      const p = Math.min(1, (waktu - mulai) / lama);
       if (p === 1) { zoomJalan = false; pasang(pas(t)); return selesai(true); }
-      const e = p < 0.5 ? 2 * p * p : 1 - (2 - 2 * p) ** 2 / 2;
+      // Zoom pembuka langsung cepat lalu melambat, supaya gerakannya tertangkap mata
+      const e = lama === KELUAR_MS ? 1 - (1 - p) ** 3 : p < 0.5 ? 2 * p * p : 1 - (2 - 2 * p) ** 2 / 2;
       const w = asal[2] * r ** e; // zoom geometris: terasa rata, titik fokus tidak bergeser
       const m = Math.abs(1 - r) < 0.002 ? e : (asal[2] - w) / (asal[2] - tuju[2]);
       const antara = (i: number) => asal[i] + (tuju[i] - asal[i]) * m;
@@ -84,7 +86,7 @@ for (const kartu of document.querySelectorAll<HTMLElement>('[data-peta]')) {
     };
     requestAnimationFrame(langkah);
   });
-  const perintahBaru = () => { zoomJalan = false; tulis(0); return ++sesi; };
+  const perintahBaru = () => { zoomJalan = false; menunggu = false; kartu.toggleAttribute('data-pembuka', false); tulis(0); return ++sesi; };
 
   const diamDi = (t: Tahap) => { perintahBaru(); aturTahap(t); pasang(pas(t)); tulis(t === 4 ? 0 : t); };
   const pergiKe = async (t: Tahap, no: number, tahan: number) => {
@@ -103,9 +105,9 @@ for (const kartu of document.querySelectorAll<HTMLElement>('[data-peta]')) {
     if (no === sesi) { aturTahap(4); sorot(terkunci); }
   };
 
-  /* ---------- Mulai saat peta hampir seluruhnya terlihat ---------- */
+  /* ---------- Mulai begitu setengah peta terlihat ---------- */
   let sudahMain = false;
-  let tungguHenti = 0;
+  let otomatis = false; // sedang diputar karena digulir, bukan karena tombol
   const kepala = document.querySelector('header');
   const terlihat = () => {
     if (document.hidden) return 0;
@@ -115,32 +117,37 @@ for (const kartu of document.querySelectorAll<HTMLElement>('[data-peta]')) {
     // Di layar pendek peta bisa lebih tinggi dari layar, jadi cukup memenuhi layarnya
     return Math.max(0, tampak) / Math.min(k.height, innerHeight - atas);
   };
+  const siaga = () => { perintahBaru(); aturTahap(1); pasang(pas(2)); menunggu = true; sudahMain = false; kartu.toggleAttribute('data-pembuka', true); };
   const main = async () => {
-    diamDi(1);
-    const no = sesi;
+    const no = perintahBaru();
+    aturTahap(1);
+    kartu.toggleAttribute('data-pembuka', true); // nama tahap disembunyikan selama tertutup warna peta
+    // Tulisan mulai muncul sebelum zoom selesai, jadi lengkap dalam satu detik
+    setTimeout(() => { if (no === sesi) { tulis(1); kartu.toggleAttribute('data-pembuka', false); } }, KELUAR_MS - MUDAR_MS);
+    if (!(await zoom(1, no, KELUAR_MS))) return;
     await jeda(TAHAN_MS);
     if (no !== sesi) return;
     tulis(0);
     await lanjutDari(1, no);
+    if (no === sesi) otomatis = false;
   };
   const cek = () => {
     if (tenang.matches) return;
     const v = terlihat();
-    clearTimeout(tungguHenti);
-    if (v >= TERLIHAT && !sudahMain) {
-      tungguHenti = window.setTimeout(() => { if (!sudahMain && terlihat() >= TERLIHAT) { sudahMain = true; void main(); } }, HENTI_MS);
-    }
+    if (v >= TERLIHAT && !sudahMain) { sudahMain = otomatis = true; void main(); }
+    // Terlewat sebelum selesai: disiapkan lagi, supaya tetap terlihat saat orangnya kembali
+    else if (v === 0 && otomatis && tahap < 4) { otomatis = false; siaga(); }
   };
 
   /* ---------- Tombol ---------- */
-  // Animasi hanya diputar sekali per kunjungan; sisanya lewat tombol Putar ulang
+  // Setelah selesai diputar sekali, sisanya lewat tombol Putar ulang
   const ulang = kartu.querySelector<HTMLButtonElement>('[data-putar-ulang]')!;
   ulang.hidden = tenang.matches;
-  ulang.addEventListener('click', () => { kunci(''); sudahMain = true; tombolTahap[0].focus({ preventScroll: true }); void main(); }); // tombolnya ikut hilang, jadi fokus dipindah
+  ulang.addEventListener('click', () => { kunci(''); sudahMain = true; otomatis = false; tombolTahap[0].focus({ preventScroll: true }); void main(); }); // tombolnya ikut hilang, jadi fokus dipindah
   for (const b of tombolTahap) {
     b.addEventListener('click', async () => {
       const t = Number(b.dataset.keTahap) as Tahap;
-      sudahMain = true;
+      sudahMain = true; otomatis = false;
       kunci('');
       if (tenang.matches) return diamDi(t === 3 ? 4 : t);
       const no = perintahBaru();
@@ -154,7 +161,7 @@ for (const kartu of document.querySelectorAll<HTMLElement>('[data-peta]')) {
     b.addEventListener('click', async () => {
       kunci(terkunci === b.dataset.sorot ? '' : b.dataset.sorot!);
       if (!terkunci || tahap === 4) return;
-      sudahMain = true;
+      sudahMain = true; otomatis = false;
       if (tenang.matches) { diamDi(4); return sorot(terkunci); }
       const no = perintahBaru();
       aturTahap(3);
@@ -162,11 +169,11 @@ for (const kartu of document.querySelectorAll<HTMLElement>('[data-peta]')) {
     });
   }
 
-  new ResizeObserver(() => { if (!zoomJalan) pasang(pas(tahap)); }).observe(svg);
+  new ResizeObserver(() => { if (!zoomJalan) pasang(pas(menunggu ? 2 : tahap)); }).observe(svg);
   tenang.addEventListener('change', () => { if (tenang.matches) diamDi(4); });
   if (tenang.matches) pasang(pas(4));
   else {
-    diamDi(1);
+    siaga();
     addEventListener('scroll', cek, { passive: true });
     addEventListener('resize', cek);
     document.addEventListener('visibilitychange', cek);
