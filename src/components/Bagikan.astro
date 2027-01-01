@@ -1,21 +1,21 @@
 ---
-// Tombol bagikan untuk berita dan produk. WhatsApp dan Facebook tautan biasa; sisanya butuh skrip (scripts/situs.ts).
+// Tombol bagikan untuk berita dan produk. Tanpa skrip, WhatsApp dan Facebook tetap berupa tautan biasa.
+// Dengan skrip (scripts/situs.ts), yang dikirim adalah gambar berbingkai dari scripts/kartu.ts.
 import Ikon from './Ikon.astro';
-import { alamatFoto } from '../lib/situs';
+import { alamatFoto, ringkas } from '../lib/situs';
 import { pengaturan } from '../lib/pengaturan';
-interface Props { judul: string; teks: string; gambar: string }
-const { judul, teks, gambar } = Astro.props;
+interface Props { judul: string; label: string; harga?: string; isi: string; teks: string; gambar: string }
+const { judul, label, harga = '', isi, teks, gambar } = Astro.props;
 const tautan = new URL(Astro.url.pathname, pengaturan.alamat).href;
-const foto = (alamatFoto(gambar, 'og') ?? alamatFoto('bawaan:sawah', 'og'))!.src;
+const kartu = { label, judul, harga, isi: ringkas(isi, 220), foto: (alamatFoto(gambar) ?? alamatFoto('bawaan:sawah'))!.src, alamat: new URL(pengaturan.alamat).hostname };
 ---
-{!Astro.locals.pratinjau && <div class="bagikan" data-bagikan data-judul={judul} data-teks={teks} data-tautan={tautan} data-gambar={foto}>
+{!Astro.locals.pratinjau && <div class="bagikan" data-bagikan data-teks={teks} data-tautan={tautan} data-kartu={JSON.stringify(kartu)}>
   <p id="bagikan">Bagikan</p>
   <ul aria-labelledby="bagikan">
-    <li><a href={`https://wa.me/?text=${encodeURIComponent(`${teks}\n${tautan}`)}`} target="_blank" rel="noopener"><Ikon nama="whatsapp" />WhatsApp</a></li>
     <li hidden><button type="button" data-cara="instagram"><Ikon nama="kamera" />Instagram</button></li>
+    <li><a data-cara="whatsapp" href={`https://wa.me/?text=${encodeURIComponent(`${teks}\n${tautan}`)}`} target="_blank" rel="noopener"><Ikon nama="whatsapp" />WhatsApp</a></li>
     <li><a href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(tautan)}`} target="_blank" rel="noopener"><Ikon nama="facebook" />Facebook</a></li>
-    <li hidden><button type="button" data-cara="salin"><Ikon nama="tautan" />Salin tautan</button></li>
-    <li hidden><button type="button" data-cara="lainnya"><Ikon nama="bagikan" />Lainnya</button></li>
+    <li hidden><button type="button" data-cara="semua"><Ikon nama="bagikan" />Bagikan ke lainnya</button></li>
   </ul>
   <p class="kabar" role="status" data-kabar></p>
 </div>}

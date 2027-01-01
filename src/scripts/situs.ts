@@ -134,33 +134,48 @@ for (const kotak of pilih<HTMLDialogElement>('[data-besar]')) {
   kotak.addEventListener('close', () => asal?.focus({ preventScroll: true }));
 }
 
-// Bagikan berita dan produk. Tombol yang tidak didukung perangkat tetap tersembunyi.
+// Bagikan berita dan produk. Di HP yang dikirim gambar berbingkai; menu berbagi bawaan HP yang meneruskannya ke aplikasi.
 for (const akar of pilih<HTMLElement>('[data-bagikan]')) {
-  const { judul = '', teks = '', tautan = '', gambar = '' } = akar.dataset;
+  const { teks = '', tautan = '', kartu = '{}' } = akar.dataset;
   const kabar = akar.querySelector<HTMLElement>('[data-kabar]')!;
-  const salin = () => navigator.clipboard.writeText(tautan).then(() => true, () => false);
-  const pasang = (cara: string, aksi: () => void) => {
-    const b = akar.querySelector<HTMLButtonElement>(`[data-cara="${cara}"]`)!;
-    b.parentElement!.hidden = false; b.addEventListener('click', aksi);
-  };
+  const tombol = (cara: string) => akar.querySelector<HTMLElement>(`[data-cara="${cara}"]`)!;
+  const caption = `${teks}\n${tautan}`;
+  const hp = matchMedia('(pointer: coarse)').matches;
+  const salin = () => navigator.clipboard ? navigator.clipboard.writeText(tautan).then(() => true, () => false) : Promise.resolve(false);
+  const buat = async (tinggi: number) => (await import('./kartu')).buatKartu(JSON.parse(kartu), tinggi).catch(() => null);
+  let story: File | null = null, kiriman: File | null = null;
+  const bisa = (f: File | null): f is File => !!f && !!navigator.canShare?.({ files: [f] });
   // Menutup menu berbagi bukan kesalahan
-  const bagi = (isi: ShareData) => navigator.share(isi).catch((e) => { if (e.name !== 'AbortError') kabar.textContent = 'Menu berbagi tidak bisa dibuka. Pakai Salin tautan.'; });
-  if (navigator.clipboard) pasang('salin', async () => { kabar.textContent = (await salin()) ? 'Tautan tersalin.' : `Tautan belum tersalin. Salin manual: ${tautan}`; });
-  if (navigator.share) pasang('lainnya', () => bagi({ title: judul, text: teks, url: tautan }));
-  // Instagram tidak punya tautan berbagi dari web. Di HP, fotonya dikirim lewat menu berbagi dan tautannya disalin.
-  if (navigator.clipboard && navigator.canShare && matchMedia('(pointer: coarse)').matches) new IntersectionObserver(async ([e], io) => {
-    if (!e.isIntersecting) return;
-    io.disconnect();
-    // Foto disiapkan lebih dulu, karena menu berbagi harus dibuka tepat saat tombol ditekan
-    const r = await fetch(gambar).catch(() => null);
-    if (!r?.ok) return;
-    const foto = new File([await r.blob()], 'desa-padang-ratu.jpg', { type: 'image/jpeg' });
-    if (!navigator.canShare({ files: [foto] })) return;
-    pasang('instagram', () => {
-      salin().then((ya) => { if (ya) kabar.textContent = 'Pilih Instagram. Tautan sudah tersalin, tempel lewat stiker Tautan di Story.'; });
-      bagi({ files: [foto] });
-    });
-  }).observe(akar);
+  const bagi = (isi: ShareData) => navigator.share(isi).catch((e) => { if (e.name !== 'AbortError') kabar.textContent = 'Menu berbagi belum terbuka. Coba tekan sekali lagi.'; });
+
+  // Gambar disiapkan lebih dulu, karena menu berbagi harus dibuka tepat saat tombol ditekan
+  let siap: Promise<void> | undefined;
+  const siapkan = () => siap ??= (async () => { story = await buat(1920); kiriman = await buat(1350); })();
+  if (hp && navigator.canShare) new IntersectionObserver(([e], io) => { if (e.isIntersecting) { io.disconnect(); siapkan(); } }, { rootMargin: '400px' }).observe(akar);
+
+  tombol('instagram').parentElement!.hidden = false;
+  tombol('instagram').addEventListener('click', async () => {
+    const tersalin = salin();
+    if (!story) { kabar.textContent = 'Menyiapkan gambar…'; await siapkan(); }
+    const ya = (await tersalin) ? ' Tautannya sudah tersalin, tempel lewat stiker Tautan.' : '';
+    if (!story) { kabar.textContent = 'Gambar belum bisa dibuat. Periksa koneksi, lalu muat ulang halaman.'; return; }
+    if (hp && bisa(story)) { kabar.textContent = `Pilih Instagram, lalu Story.${ya}`; bagi({ files: [story] }); return; }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(story); a.download = story.name; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    kabar.textContent = `Gambar terunduh. Unggah ke Story Instagram.${ya}`;
+  });
+  // Gambar belum siap atau tidak didukung: tautan WhatsApp biasa yang berjalan
+  tombol('whatsapp').addEventListener('click', (e) => {
+    if (!hp || !bisa(kiriman)) return;
+    e.preventDefault(); kabar.textContent = 'Pilih WhatsApp, lalu penerimanya.'; bagi({ files: [kiriman], text: caption });
+  });
+  tombol('semua').parentElement!.hidden = false;
+  tombol('semua').addEventListener('click', async () => {
+    if (hp && bisa(kiriman)) bagi({ files: [kiriman], text: caption });
+    else if (navigator.share) bagi({ text: teks, url: tautan });
+    else kabar.textContent = (await salin()) ? 'Tautan tersalin. Tempel di mana saja.' : `Salin tautan ini: ${tautan}`;
+  });
 }
 
 const susunMozaik = (ubin: HTMLElement[]) => bentukUbin(ubin.length).forEach((b, n) => { ubin[n].dataset.ubin = b; });
