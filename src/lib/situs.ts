@@ -7,7 +7,7 @@ export interface Slide { judul: string; teks: string; foto: string; ke: string; 
 export interface Potensi { judul: string; teks: string; foto: string }
 type Pasang = [string, string][];
 type Orang = [string, string, string]; // nama, jabatan, foto
-export interface Agenda { judul: string; tanggal: string; waktu: string; tempat: string; isi: string }
+export interface Agenda { judul: string; tanggal: string; waktu: string; tempat: string; isi: string; foto?: string }
 export interface Inti {
   slide: Slide[]; potensi: Potensi[]; umkm: Umkm[];
   profil: { pembuka_judul: string; pembuka_teks: string; letak: string; sejarah: string; batas: Pasang; jarak: Pasang; fasilitas: Pasang; penduduk: { total: number; laki: number; perempuan: number; kk: number; per: string }; dusun: { nama: string; jiwa: number; kk: number }[] };
@@ -23,7 +23,7 @@ const foto = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x) => typeo
 
 export const jadiBerita = (b: Baris): Berita => ({ slug: b.slug, judul: t(b.data.judul), tanggal: b.tanggal ?? '', isi: t(b.data.isi), ringkas: b.ringkas ?? t(b.data.isi), foto: foto(b.data.foto) });
 export const jadiAlbum = (b: Baris): Album => ({ kategori: t(b.data.kategori), slug: b.slug, judul: t(b.data.judul), tanggal: b.tanggal ?? '', isi: t(b.data.isi), foto: foto(b.data.foto) });
-export const jadiAgenda = (b: Baris): Agenda => ({ judul: t(b.data.judul), tanggal: b.tanggal ?? '', waktu: t(b.data.waktu), tempat: t(b.data.tempat), isi: t(b.data.isi) });
+export const jadiAgenda = (b: Baris): Agenda => ({ judul: t(b.data.judul), tanggal: b.tanggal ?? '', waktu: t(b.data.waktu), tempat: t(b.data.tempat), isi: t(b.data.isi), foto: Array.isArray(b.data.foto) ? b.data.foto[0] : undefined });
 export const jadiUmkm = (b: Baris): Umkm => ({ slug: b.slug, nama: t(b.data.nama), pemilik: t(b.data.pemilik), kategori: t(b.data.kategori) || 'Lainnya', deskripsi: t(b.data.deskripsi), harga: t(b.data.harga), wa: t(b.data.wa), foto: foto(b.data.foto) });
 
 /** Menyusun baris database menjadi isi situs. Bagian yang kosong tetap punya bentuk yang aman ditampilkan. */

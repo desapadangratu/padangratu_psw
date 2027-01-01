@@ -24,13 +24,14 @@ export const BENTUK: Record<Jenis, Bentuk> = {
     ],
   },
   agenda: {
-    nama: 'Kegiatan mendatang', satu: 'jadwal', judul: 'judul', bertanggal: true, kosong: { judul: '', pilihan_tanggal: 'pilih', tanggal: '', waktu: '', tempat: '', isi: '' },
+    nama: 'Kegiatan mendatang', satu: 'jadwal', judul: 'judul', bertanggal: true, kosong: { judul: '', pilihan_tanggal: 'pilih', tanggal: '', waktu: '', tempat: '', isi: '', foto: [] },
     bidang: [
       { k: 'judul', label: 'Nama kegiatan', tipe: 'teks', wajib: true, batas: 140, contoh: 'Posyandu balita Dusun Pagar Banyu' },
       { k: 'tanggal', label: 'Tanggal pelaksanaan', tipe: 'tanggal-agenda', wajib: true, bantuan: 'Setelah tanggal ini lewat, jadwalnya otomatis hilang dari situs.' },
       { k: 'waktu', label: 'Jam', tipe: 'teks', batas: 60, contoh: '08.00 sampai selesai' },
       { k: 'tempat', label: 'Tempat', tipe: 'teks', batas: 120, contoh: 'Balai desa' },
       { k: 'isi', label: 'Keterangan', tipe: 'panjang', batas: 1000, bantuan: 'Boleh dikosongkan. Misalnya apa yang perlu dibawa.' },
+      foto(1, 'Boleh dikosongkan. Bisa foto atau poster kegiatan.'),
     ],
   },
   galeri: {
@@ -96,7 +97,7 @@ export const BENTUK: Record<Jenis, Bentuk> = {
     bidang: [
       { k: 'perangkat', label: 'Perangkat desa', tipe: 'baris', kolom: ['Nama', 'Jabatan'], berfoto: true, bantuan: 'Foto boleh dikosongkan. Yang tampil jadi inisial nama.' },
       { k: 'kadus', label: 'Kepala dusun', tipe: 'baris', kolom: ['Dusun', 'Nama kepala dusun'], tetap: true, bantuan: 'Kalau dikosongkan, tertulis "dalam proses penjaringan".' },
-      { k: 'bpd', label: 'Badan Permusyawaratan Desa', tipe: 'baris', kolom: ['Nama', 'Jabatan'], berfoto: true, bantuan: 'Foto boleh dikosongkan.' },
+      { k: 'bpd', label: 'Badan Permusyawaratan Desa', tipe: 'baris', kolom: ['Nama', 'Jabatan'] },
       { k: 'kades', label: 'Kepala desa dari masa ke masa', tipe: 'baris', kolom: ['Nama', 'Masa jabatan'] },
     ],
   },

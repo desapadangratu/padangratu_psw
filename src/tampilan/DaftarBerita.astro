@@ -3,6 +3,7 @@ import Dasar from '../layouts/Dasar.astro';
 import KepalaHalaman from '../components/KepalaHalaman.astro';
 import KartuBerita from '../components/KartuBerita.astro';
 import KartuAgenda from '../components/KartuAgenda.astro';
+import FotoBesar from '../components/FotoBesar.astro';
 import type { Agenda, Berita } from '../lib/situs';
 interface Props { n: number; jumlahHalaman: number; isi: Berita[]; agenda?: Agenda[] }
 const { n, jumlahHalaman, isi, agenda = [] } = Astro.props;
@@ -16,6 +17,7 @@ const alamat = (i: number) => (i === 1 ? '/berita/' : `/berita/halaman/${i}/`);
       {agenda.length ? <ul class="agenda">{agenda.map((a) => <KartuAgenda a={a} />)}</ul> : <p class="sepi">Belum ada jadwal kegiatan. Jadwal baru akan diumumkan di sini.</p>}
     </div></section>
   )}
+  {agenda.some((a) => a.foto) && <FotoBesar label="Foto kegiatan" />}
   <section class="bagian isi">
     <div class="judul-bagian"><div><p class="label">Kabar desa</p><h2>Berita dan dokumentasi</h2></div></div>
     {isi.length ? <div class="kisi">{isi.map((b) => <KartuBerita b={b} />)}</div>
@@ -30,6 +32,6 @@ const alamat = (i: number) => (i === 1 ? '/berita/' : `/berita/halaman/${i}/`);
   </section>
 </Dasar>
 <style>
-  .agenda { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 27rem), 1fr)); } .sepi { color: var(--redup); }
+  .agenda { display: grid; align-items: start; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 27rem), 1fr)); } .sepi { color: var(--redup); }
   nav { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 1rem 1.5rem; margin-top: 2.5rem; }
 </style>

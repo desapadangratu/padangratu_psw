@@ -34,11 +34,11 @@ Warga melihatnya paling lama 30 detik kemudian.
 ## Menu lain
 
 - Beranda: gambar besar yang bergeser dan daftar potensi desa. Panah mengubah urutannya.
-- Kegiatan mendatang: jadwal yang akan datang, tampil di halaman Kegiatan. Setelah tanggalnya lewat, jadwalnya hilang sendiri dari situs. Kalau kegiatannya sudah selesai, tulis kabarnya di Berita.
+- Kegiatan mendatang: jadwal yang akan datang, tampil di halaman Kegiatan. Boleh diberi satu foto atau poster. Setelah tanggalnya lewat, jadwalnya hilang sendiri dari situs. Kalau kegiatannya sudah selesai, tulis kabarnya di Berita.
 - Galeri: satu album untuk satu kegiatan, paling banyak 20 foto. Pilih kategorinya supaya mudah disaring pengunjung. Foto bisa dipilih banyak sekaligus dari HP. Foto pertama jadi sampul.
 - UMKM: produk warga. Nomor WhatsApp tampil untuk umum, jadi pastikan pemiliknya setuju.
 - Profil Desa, Pemerintah Desa, Kontak: ubah isinya, lalu tekan Tayangkan perubahan. Tiga halaman ini tidak bisa diturunkan. Kalau ada data yang salah, kosongkan kolomnya.
-- Foto perangkat desa dan BPD: di Pemerintah Desa, tekan Pilih foto di bawah nama orangnya. Foto dipotong kotak otomatis. Kalau tidak diisi, yang tampil inisial namanya. Minta izin orangnya dulu.
+- Foto perangkat desa: di Pemerintah Desa, tekan Pilih foto di bawah nama orangnya. Foto dipotong kotak otomatis. Kalau tidak diisi, yang tampil inisial namanya. Minta izin orangnya dulu.
 
 ## Yang perlu dijaga
 

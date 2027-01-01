@@ -1,10 +1,13 @@
 ---
+import Foto from './Foto.astro';
 import Ikon from './Ikon.astro';
-import { tanggalPanjang, type Agenda } from '../lib/situs';
+import { alamatFoto, tanggalPanjang, type Agenda } from '../lib/situs';
 const { a } = Astro.props as { a: Agenda };
+const besar = a.foto && (Astro.locals.fotoSementara?.[a.foto] ?? alamatFoto(a.foto)?.src);
 const f = (o: Intl.DateTimeFormatOptions) => (a.tanggal ? new Intl.DateTimeFormat('id-ID', { ...o, timeZone: 'UTC' }).format(new Date(a.tanggal + 'T00:00:00Z')) : '');
 ---
 <li data-muncul>
+  {besar && <a class="gambar" href={besar} data-foto data-astro-prefetch="false"><Foto nama={a.foto} alt={`Foto kegiatan: ${a.judul}`} sizes="(min-width: 60rem) 34rem, 100vw" /></a>}
   <time datetime={a.tanggal} aria-label={tanggalPanjang(a.tanggal)}><b>{f({ day: 'numeric' })}</b><span>{f({ month: 'short' })}</span></time>
   <div>
     <h3>{a.judul}</h3>
@@ -13,7 +16,8 @@ const f = (o: Intl.DateTimeFormatOptions) => (a.tanggal ? new Intl.DateTimeForma
   </div>
 </li>
 <style>
-  li { display: flex; gap: 1.15rem; padding: 1.25rem; border: 1px solid var(--garis); border-radius: 18px; background: var(--putih); } li > div { min-width: 0; }
+  li { display: flex; flex-wrap: wrap; align-content: start; gap: 1.15rem; padding: 1.25rem; border: 1px solid var(--garis); border-radius: 18px; background: var(--putih); } li > div { flex: 1; min-width: 0; }
+  .gambar { flex: 0 0 100%; border-radius: 12px; overflow: hidden; } .gambar :global(.foto) { aspect-ratio: 16 / 9; } .gambar :global(img) { width: 100%; height: 100%; object-fit: cover; } .gambar:focus-visible { outline-offset: 2px; }
   time { flex: none; display: grid; place-content: center; justify-items: center; width: 4.4rem; height: 4.8rem; border-radius: 14px; background: var(--daun); color: #fff; line-height: 1; } time b { font-size: 1.85rem; font-weight: 800; letter-spacing: -.04em; } time span { margin-top: .35rem; color: var(--kuning); font-size: .78rem; font-weight: 750; letter-spacing: .1em; text-transform: uppercase; }
   h3 { line-height: 1.3; overflow-wrap: anywhere; }
   .ket { display: flex; flex-wrap: wrap; gap: .2rem 1.1rem; margin-top: .5rem; color: var(--redup); font-size: .93rem; } .ket span { display: inline-flex; align-items: center; gap: .4rem; } .ket :global(.ikon) { color: #b27a10; }

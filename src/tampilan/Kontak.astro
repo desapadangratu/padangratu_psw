@@ -1,6 +1,7 @@
 ---
 import Dasar from '../layouts/Dasar.astro';
 import KepalaHalaman from '../components/KepalaHalaman.astro';
+import Ikon from '../components/Ikon.astro';
 import { nomorWa, tautanPeta, tautanWa, type Inti } from '../lib/situs';
 const { inti } = Astro.props as { inti: Inti };
 const k = inti.kontak;
@@ -31,8 +32,8 @@ const adaNomor = !!(k.telepon || wa);
         {(adaNomor || k.email) && (
           <div class="lagi">
             <h3 class="putih">Hubungi kami</h3>
-            {k.telepon && <a class="emas" href={`tel:${k.telepon.replace(/[^\d+]/g, '')}`}>{k.telepon}</a>}
-            {k.email && <a class="emas" href={`mailto:${k.email}`}>{k.email}</a>}
+            {k.telepon && <a class="hubung" href={`tel:${k.telepon.replace(/[^\d+]/g, '')}`}><Ikon nama="telepon" /><span>{k.telepon}</span></a>}
+            {k.email && <a class="hubung" href={`mailto:${k.email}`}><Ikon nama="surel" /><span>{k.email}</span></a>}
             {wa && <a class="tombol garis" href={tautanWa(wa, 'Halo, saya ingin bertanya kepada kantor Desa Padang Ratu.')} target="_blank" rel="noopener">Kirim WhatsApp <span aria-hidden="true">→</span></a>}
           </div>
         )}
@@ -65,7 +66,7 @@ const adaNomor = !!(k.telepon || wa);
   .info h3 { color: var(--kuning); font-size: 1.3rem; } .info h3.putih { color: #fff; font-size: 1.2rem; }
   .info p:not(.kecil) { margin: .35rem 0 0; color: #d3dfd7; white-space: pre-line; } .info .alamat + .tombol { margin-top: 1rem; }
   .lagi { margin-top: 1.4rem; padding-top: 1.3rem; border-top: 1px solid rgb(255 255 255 / .18); }
-  .emas { display: block; width: fit-content; padding-block: .25rem; color: var(--kuning); font-weight: 600; text-decoration: none; } @media (hover: hover) { .emas:hover { text-decoration: underline; } }
+  .hubung { display: flex; gap: .7rem; padding-block: .25rem; color: #c9d8ce; text-decoration: none; transition: color .18s; } .hubung span { min-width: 0; overflow-wrap: anywhere; } .hubung :global(.ikon) { margin-top: .2em; color: var(--kuning); } @media (hover: hover) { .hubung:hover { color: #fff; } }
   .lagi .garis { margin-top: .8rem; color: #fff; }
   @media (hover: hover) { .lagi .garis:hover { background: #fff; border-color: #fff; color: var(--daun-tua); } }
   @media (min-width: 60rem) { .kantor { grid-template-columns: 1.45fr 1fr; gap: 2.25rem; } .peta { height: 100%; min-height: 30rem; } }

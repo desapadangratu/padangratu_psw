@@ -12,6 +12,18 @@ const lengkap = judul === 'Desa Padang Ratu' ? 'Desa Padang Ratu, Gedong Tataan,
 const kanon = new URL(Astro.url.pathname, alamat).href;
 // JPG 1200x630: ukuran yang dipakai WhatsApp dan media sosial untuk kartu tautan
 const og = (alamatFoto(gambar, 'og') ?? alamatFoto('bawaan:sawah', 'og'))!;
+// Nama dan logo untuk hasil pencarian Google. Cukup di Beranda, dan hanya setelah situs resmi.
+// Ganti logo: timpa public/ikon-kkn.png (persegi, minimal 192x192), nama berkasnya jangan diubah.
+const google = resmi && !pratinjau && Astro.url.pathname === '/' && {
+  '@context': 'https://schema.org',
+  '@graph': [
+    { '@type': 'WebSite', name: 'Desa Padang Ratu', alternateName: ['Desa Padang Ratu Pesawaran', new URL(alamat).hostname], url: `${alamat}/` },
+    {
+      '@type': 'GovernmentOrganization', name: 'Desa Padang Ratu', url: `${alamat}/`, logo: `${alamat}/ikon-kkn.png`,
+      address: { '@type': 'PostalAddress', addressLocality: 'Gedong Tataan, Pesawaran', addressRegion: 'Lampung', addressCountry: 'ID' },
+    },
+  ],
+};
 const aturan = { prerender: [{ where: { and: [{ href_matches: '/*' }, { not: { href_matches: '/*.*' } }] }, eagerness: 'moderate' }] };
 ---
 <!doctype html>
@@ -25,6 +37,7 @@ const aturan = { prerender: [{ where: { and: [{ href_matches: '/*' }, { not: { h
     {(!resmi || tanpaIndeks || pratinjau) && <meta name="robots" content="noindex" />}
     <meta name="theme-color" content="#123a28" />
     <link rel="icon" href="/ikon-kkn.png" type="image/png" />
+    <meta property="og:site_name" content="Desa Padang Ratu" />
     <meta property="og:title" content={lengkap} />
     <meta property="og:description" content={deskripsi} />
     <meta property="og:type" content={jenis} />
@@ -34,6 +47,7 @@ const aturan = { prerender: [{ where: { and: [{ href_matches: '/*' }, { not: { h
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
+    {google && <script type="application/ld+json" is:inline set:html={JSON.stringify(google)} />}
     {!pratinjau && <script type="speculationrules" is:inline set:html={JSON.stringify(aturan)} />}
   </head>
   <body>
