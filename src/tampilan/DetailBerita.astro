@@ -2,6 +2,7 @@
 import Dasar from '../layouts/Dasar.astro';
 import Foto from '../components/Foto.astro';
 import KartuBerita from '../components/KartuBerita.astro';
+import Bagikan from '../components/Bagikan.astro';
 import { paragraf, ringkas, tanggalPanjang, type Berita } from '../lib/situs';
 interface Props { b: Berita; lain: Berita[] }
 const { b, lain } = Astro.props;
@@ -14,6 +15,7 @@ const { b, lain } = Astro.props;
     {b.foto[0] && <Foto nama={b.foto[0]} alt={`Foto: ${b.judul}`} sizes="(min-width: 50rem) 48rem, 100vw" utama class="sampul" />}
     <div class="tulisan">{paragraf(b.isi).map((p) => <p>{p}</p>)}</div>
     {b.foto.length > 1 && <div class="lagi">{b.foto.slice(1).map((f, i) => <Foto nama={f} alt={`Foto kegiatan ${i + 2}`} />)}</div>}
+    <Bagikan judul={b.judul} teks={b.judul} gambar={b.foto[0] ?? 'bawaan:sawah'} />
   </article>
   {lain.length > 0 && <section class="bagian krem-tua"><div class="isi"><div class="judul-bagian"><h2>Berita lain</h2></div><div class="kisi">{lain.map((x) => <KartuBerita b={x} />)}</div></div></section>}
 </Dasar>

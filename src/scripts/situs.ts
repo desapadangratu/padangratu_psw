@@ -134,6 +134,35 @@ for (const kotak of pilih<HTMLDialogElement>('[data-besar]')) {
   kotak.addEventListener('close', () => asal?.focus({ preventScroll: true }));
 }
 
+// Bagikan berita dan produk. Tombol yang tidak didukung perangkat tetap tersembunyi.
+for (const akar of pilih<HTMLElement>('[data-bagikan]')) {
+  const { judul = '', teks = '', tautan = '', gambar = '' } = akar.dataset;
+  const kabar = akar.querySelector<HTMLElement>('[data-kabar]')!;
+  const salin = () => navigator.clipboard.writeText(tautan).then(() => true, () => false);
+  const pasang = (cara: string, aksi: () => void) => {
+    const b = akar.querySelector<HTMLButtonElement>(`[data-cara="${cara}"]`)!;
+    b.parentElement!.hidden = false; b.addEventListener('click', aksi);
+  };
+  // Menutup menu berbagi bukan kesalahan
+  const bagi = (isi: ShareData) => navigator.share(isi).catch((e) => { if (e.name !== 'AbortError') kabar.textContent = 'Menu berbagi tidak bisa dibuka. Pakai Salin tautan.'; });
+  if (navigator.clipboard) pasang('salin', async () => { kabar.textContent = (await salin()) ? 'Tautan tersalin.' : `Tautan belum tersalin. Salin manual: ${tautan}`; });
+  if (navigator.share) pasang('lainnya', () => bagi({ title: judul, text: teks, url: tautan }));
+  // Instagram tidak punya tautan berbagi dari web. Di HP, fotonya dikirim lewat menu berbagi dan tautannya disalin.
+  if (navigator.clipboard && navigator.canShare && matchMedia('(pointer: coarse)').matches) new IntersectionObserver(async ([e], io) => {
+    if (!e.isIntersecting) return;
+    io.disconnect();
+    // Foto disiapkan lebih dulu, karena menu berbagi harus dibuka tepat saat tombol ditekan
+    const r = await fetch(gambar).catch(() => null);
+    if (!r?.ok) return;
+    const foto = new File([await r.blob()], 'desa-padang-ratu.jpg', { type: 'image/jpeg' });
+    if (!navigator.canShare({ files: [foto] })) return;
+    pasang('instagram', () => {
+      salin().then((ya) => { if (ya) kabar.textContent = 'Pilih Instagram. Tautan sudah tersalin, tempel lewat stiker Tautan di Story.'; });
+      bagi({ files: [foto] });
+    });
+  }).observe(akar);
+}
+
 const susunMozaik = (ubin: HTMLElement[]) => bentukUbin(ubin.length).forEach((b, n) => { ubin[n].dataset.ubin = b; });
 
 // Saringan kategori UMKM dan galeri

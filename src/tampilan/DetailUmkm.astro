@@ -1,6 +1,7 @@
 ---
 import Dasar from '../layouts/Dasar.astro';
 import Foto from '../components/Foto.astro';
+import Bagikan from '../components/Bagikan.astro';
 import { nomorWa, paragraf, ringkas, tautanWa, type Umkm } from '../lib/situs';
 const { u } = Astro.props as { u: Umkm };
 ---
@@ -17,6 +18,7 @@ const { u } = Astro.props as { u: Umkm };
         {u.pemilik && <p>Dibuat dan dijual oleh <b>{u.pemilik}</b>.</p>}
         {nomorWa(u.wa) ? <a class="tombol" href={tautanWa(u.wa, `Halo, saya melihat ${u.nama} di situs Desa Padang Ratu. Apakah masih tersedia?`)} target="_blank" rel="noopener">Pesan lewat WhatsApp</a>
           : <a class="tombol" href="/kontak/">Tanya lewat kantor desa</a>}
+        <Bagikan judul={u.nama} teks={`${u.nama}${u.harga ? `, ${u.harga}` : ''}. Produk warga Desa Padang Ratu, Pesawaran.`} gambar={u.foto[0] ?? 'bawaan:sangrai'} />
       </div>
     </article>
   </div>

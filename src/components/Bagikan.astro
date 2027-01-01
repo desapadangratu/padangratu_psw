@@ -1,0 +1,29 @@
+---
+// Tombol bagikan untuk berita dan produk. WhatsApp dan Facebook tautan biasa; sisanya butuh skrip (scripts/situs.ts).
+import Ikon from './Ikon.astro';
+import { alamatFoto } from '../lib/situs';
+import { pengaturan } from '../lib/pengaturan';
+interface Props { judul: string; teks: string; gambar: string }
+const { judul, teks, gambar } = Astro.props;
+const tautan = new URL(Astro.url.pathname, pengaturan.alamat).href;
+const foto = (alamatFoto(gambar, 'og') ?? alamatFoto('bawaan:sawah', 'og'))!.src;
+---
+{!Astro.locals.pratinjau && <div class="bagikan" data-bagikan data-judul={judul} data-teks={teks} data-tautan={tautan} data-gambar={foto}>
+  <p id="bagikan">Bagikan</p>
+  <ul aria-labelledby="bagikan">
+    <li><a href={`https://wa.me/?text=${encodeURIComponent(`${teks}\n${tautan}`)}`} target="_blank" rel="noopener"><Ikon nama="whatsapp" />WhatsApp</a></li>
+    <li hidden><button type="button" data-cara="instagram"><Ikon nama="kamera" />Instagram</button></li>
+    <li><a href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(tautan)}`} target="_blank" rel="noopener"><Ikon nama="facebook" />Facebook</a></li>
+    <li hidden><button type="button" data-cara="salin"><Ikon nama="tautan" />Salin tautan</button></li>
+    <li hidden><button type="button" data-cara="lainnya"><Ikon nama="bagikan" />Lainnya</button></li>
+  </ul>
+  <p class="kabar" role="status" data-kabar></p>
+</div>}
+<style>
+  .bagikan { width: 100%; margin-top: 2rem; padding-top: 1.25rem; border-top: 1px solid var(--garis); }
+  .bagikan > p:first-child { font-weight: 700; }
+  ul { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: .7rem; }
+  a, button { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.75rem; padding: .5rem 1rem; border: 1.5px solid var(--garis); border-radius: 10px; background: var(--putih); color: var(--daun); font: inherit; font-size: .95rem; font-weight: 650; text-decoration: none; cursor: pointer; transition: background-color .18s, border-color .18s; }
+  @media (hover: hover) { a:hover, button:hover { background: var(--daun-muda); border-color: var(--daun); } }
+  .kabar { margin-top: .7rem; color: var(--redup); font-size: .95rem; } .kabar:empty { display: none; }
+</style>
