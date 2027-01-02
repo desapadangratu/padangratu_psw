@@ -1,25 +1,30 @@
 ---
 import Foto from './Foto.astro';
 import Ikon from './Ikon.astro';
-import { alamatFoto, tanggalPanjang, type Agenda } from '../lib/situs';
+import { alamatFoto, ringkas, tanggalPanjang, type Agenda } from '../lib/situs';
 const { a } = Astro.props as { a: Agenda };
 const besar = a.foto && (Astro.locals.fotoSementara?.[a.foto] ?? alamatFoto(a.foto)?.src);
+const cuplikan = ringkas(a.isi);
 const f = (o: Intl.DateTimeFormatOptions) => (a.tanggal ? new Intl.DateTimeFormat('id-ID', { ...o, timeZone: 'UTC' }).format(new Date(a.tanggal + 'T00:00:00Z')) : '');
 ---
-<li data-muncul>
-  {besar && <a class="gambar" href={besar} data-foto data-astro-prefetch="false"><Foto nama={a.foto} alt={`Foto kegiatan: ${a.judul}`} sizes="(min-width: 60rem) 34rem, 100vw" /></a>}
+<li class:list={['kartu', { polos: !besar }]} data-muncul>
+  {besar && <a class="gambar" href={besar} data-foto data-astro-prefetch="false"><Foto nama={a.foto} alt={`Foto kegiatan: ${a.judul}`} /></a>}
   <time datetime={a.tanggal} aria-label={tanggalPanjang(a.tanggal)}><b>{f({ day: 'numeric' })}</b><span>{f({ month: 'short' })}</span></time>
-  <div>
+  <div class="badan">
     <h3>{a.judul}</h3>
-    <p class="ket"><span><Ikon nama="kalender" />{f({ weekday: 'long' })}, {tanggalPanjang(a.tanggal)}</span>{a.waktu && <span><Ikon nama="jam" />{a.waktu}</span>}{a.tempat && <span><Ikon nama="lokasi" />{a.tempat}</span>}</p>
-    {a.isi && <p class="isinya">{a.isi}</p>}
+    <ul class="ket"><li><Ikon nama="kalender" />{f({ weekday: 'long' })}, {tanggalPanjang(a.tanggal)}</li>{a.waktu && <li><Ikon nama="jam" />{a.waktu}</li>}{a.tempat && <li><Ikon nama="lokasi" />{a.tempat}</li>}</ul>
+    {a.isi && (cuplikan.endsWith('…') ? <details><summary><span class="cuplikan">{cuplikan}</span><b></b></summary><p>{a.isi}</p></details> : <p>{a.isi}</p>)}
   </div>
 </li>
 <style>
-  li { display: flex; flex-wrap: wrap; align-content: start; gap: 1.15rem; padding: 1.25rem; border: 1px solid var(--garis); border-radius: 18px; background: var(--putih); } li > div { flex: 1; min-width: 0; }
-  .gambar { flex: 0 0 100%; border-radius: 12px; overflow: hidden; } .gambar :global(.foto) { aspect-ratio: 16 / 9; } .gambar :global(img) { width: 100%; height: 100%; object-fit: cover; } .gambar:focus-visible { outline-offset: 2px; }
-  time { flex: none; display: grid; place-content: center; justify-items: center; width: 4.4rem; height: 4.8rem; border-radius: 14px; background: var(--daun); color: #fff; line-height: 1; } time b { font-size: 1.85rem; font-weight: 800; letter-spacing: -.04em; } time span { margin-top: .35rem; color: var(--kuning); font-size: .78rem; font-weight: 750; letter-spacing: .1em; text-transform: uppercase; }
-  h3 { line-height: 1.3; overflow-wrap: anywhere; }
-  .ket { display: flex; flex-wrap: wrap; gap: .2rem 1.1rem; margin-top: .5rem; color: var(--redup); font-size: .93rem; } .ket span { display: inline-flex; align-items: center; gap: .4rem; } .ket :global(.ikon) { color: #b27a10; }
-  .isinya { margin-top: .6rem; font-size: 1rem; line-height: 1.6; white-space: pre-line; overflow-wrap: anywhere; }
+  .gambar { display: block; overflow: hidden; }
+  /* Tanggal menempel di pojok foto; tanpa foto, di atas judul */
+  time { position: absolute; z-index: 1; top: .9rem; left: .9rem; display: grid; place-content: center; justify-items: center; width: 3.7rem; height: 4rem; border-radius: 12px; background: var(--daun); color: #fff; line-height: 1; pointer-events: none; } time b { font-size: 1.55rem; font-weight: 800; letter-spacing: -.04em; } time span { margin-top: .3rem; color: var(--kuning); font-size: .72rem; font-weight: 750; letter-spacing: .1em; text-transform: uppercase; }
+  .polos time { position: static; margin: 1.15rem 1.25rem 0; }
+  h3 { overflow-wrap: anywhere; }
+  .ket { display: grid; gap: .25rem; color: var(--redup); font-size: .93rem; } .ket li { display: flex; gap: .5rem; } .ket :global(.ikon) { flex: none; margin-top: .2em; color: #b27a10; }
+  .badan p { white-space: pre-line; overflow-wrap: anywhere; }
+  summary { list-style: none; cursor: pointer; color: var(--redup); font-size: 1rem; line-height: 1.6; } summary::-webkit-details-marker { display: none; }
+  summary b { display: block; margin-top: .4rem; color: var(--daun); font-size: .95rem; } summary b::after { content: 'Selengkapnya'; }
+  details[open] .cuplikan { display: none; } details[open] summary b { margin-top: 0; } details[open] summary b::after { content: 'Tutup'; } details p { margin-top: .4rem; }
 </style>

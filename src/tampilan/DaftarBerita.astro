@@ -14,7 +14,7 @@ const alamat = (i: number) => (i === 1 ? '/berita/' : `/berita/halaman/${i}/`);
   {n === 1 && (
     <section class="bagian krem-tua" id="mendatang"><div class="isi">
       <div class="judul-bagian"><div><p class="label">Agenda</p><h2>Kegiatan mendatang</h2></div></div>
-      {agenda.length ? <ul class="agenda">{agenda.map((a) => <KartuAgenda a={a} />)}</ul> : <p class="sepi">Belum ada jadwal kegiatan. Jadwal baru akan diumumkan di sini.</p>}
+      {agenda.length ? <ul class="kisi agenda">{agenda.map((a) => <KartuAgenda a={a} />)}</ul> : <p class="sepi">Belum ada jadwal kegiatan. Jadwal baru akan diumumkan di sini.</p>}
     </div></section>
   )}
   {agenda.some((a) => a.foto) && <FotoBesar label="Foto kegiatan" />}
@@ -32,6 +32,6 @@ const alamat = (i: number) => (i === 1 ? '/berita/' : `/berita/halaman/${i}/`);
   </section>
 </Dasar>
 <style>
-  .agenda { display: grid; align-items: start; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 27rem), 1fr)); } .sepi { color: var(--redup); }
+  .agenda { align-items: start; } .sepi { color: var(--redup); }
   nav { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 1rem 1.5rem; margin-top: 2.5rem; }
 </style>
